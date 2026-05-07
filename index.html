@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Capgemini | Readiness Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --blue:#0070AD;--blue-dark:#005a8e;--blue-mid:#0090c8;
+  --blue-light:#e6f4fb;--blue-xlight:#f0f8fd;
+  --black:#111317;--gray-900:#1e2329;--gray-700:#374151;
+  --gray-500:#6b7280;--gray-400:#9ca3af;--gray-200:#e5e7eb;
+  --gray-100:#f3f4f6;--gray-50:#f9fafb;--white:#ffffff;
+  --green:#059669;--green-light:#ecfdf5;
+  --amber:#d97706;--amber-light:#fffbeb;
+  --red:#dc2626;--red-light:#fef2f2;
+  --font:'Outfit',sans-serif;--mono:'DM Mono',monospace;
+  --r:8px;--r-lg:14px;--r-xl:20px;
+  --sh:0 1px 4px rgba(0,0,0,0.08),0 4px 16px rgba(0,0,0,0.06);
+  --sh-lg:0 4px 24px rgba(0,0,0,0.10),0 8px 40px rgba(0,0,0,0.08);
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:var(--font);background:var(--gray-50);color:var(--gray-900);font-size:14px;line-height:1.6;}
+body{overflow:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--gray-100);}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px;}
+#app{display:flex;height:100vh;overflow:hidden;position:relative;}
+.sidebar{width:248px;flex-shrink:0;background:var(--white);border-right:1px solid var(--gray-200);display:flex;flex-direction:column;height:100vh;overflow:hidden;transition:width .25s var(--ease);}
+.sb-brand{padding:18px 20px 14px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;gap:10px;}
+.sb-logo-box{width:36px;height:36px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-logo-box svg{width:20px;height:20px;fill:white;}
+.sb-brand-text{font-size:15px;font-weight:700;color:var(--black);letter-spacing:-0.2px;}
+.sb-brand-text span{color:var(--blue);}
+.sb-user{margin:12px;background:var(--blue-xlight);border:1px solid var(--blue-light);border-radius:var(--r-lg);padding:12px 14px;display:flex;align-items:center;gap:10px;}
+.sb-av{width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.sb-uname{font-size:13px;font-weight:600;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-urole{font-size:11px;color:var(--blue);margin-top:1px;}
+.sb-nav{flex:1;padding:10px;overflow-y:auto;}
+.sb-section-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray-400);padding:8px 10px 4px;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);font-size:13px;font-weight:500;color:var(--gray-700);cursor:pointer;transition:all .15s;margin-bottom:2px;}
+.sb-item:hover{background:var(--gray-100);color:var(--gray-900);}
+.sb-item.active{background:var(--blue-light);color:var(--blue);font-weight:600;}
+.sb-item i{width:16px;text-align:center;font-size:13px;}
+.sb-item .sb-badge{margin-left:auto;background:var(--blue);color:white;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;}
+.sb-footer{padding:12px 14px;border-top:1px solid var(--gray-200);}
+.sb-logout{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r);font-size:12px;color:var(--gray-500);cursor:pointer;transition:all .15s;}
+.sb-logout:hover{background:var(--red-light);color:var(--red);}
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.topbar{background:var(--white);border-bottom:1px solid var(--gray-200);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+.topbar-title{font-size:15px;font-weight:700;color:var(--black);}
+.topbar-sub{font-size:12px;color:var(--gray-500);margin-top:1px;}
+.topbar-actions{display:flex;gap:8px;align-items:center;}
+.panel{display:none;flex:1;overflow:hidden;flex-direction:column;}
+.panel.active{display:flex;}
+.panel-scroll{flex:1;overflow-y:auto;padding:28px;}
+#panel-login{background:var(--white);align-items:center;justify-content:center;}
+#panel-login.active{display:flex;}
+.login-wrap{width:100%;max-width:420px;padding:20px;}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:36px;justify-content:center;}
+.login-logo-box{width:48px;height:48px;background:var(--blue);border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.login-logo-box svg{width:26px;height:26px;fill:white;}
+.login-title{font-size:22px;font-weight:800;color:var(--black);}
+.login-title span{color:var(--blue);}
+.login-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-xl);padding:36px;box-shadow:var(--sh-lg);}
+.login-eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:8px;}
+.login-h{font-size:24px;font-weight:800;color:var(--black);margin-bottom:4px;}
+.login-sub-text{font-size:13px;color:var(--gray-500);margin-bottom:28px;}
+.fgroup{margin-bottom:18px;}
+.fgroup label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray-500);margin-bottom:6px;}
+.fgroup input,.fgroup select{width:100%;background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:var(--r);padding:11px 14px;font-family:var(--font);font-size:14px;color:var(--gray-900);outline:none;transition:all .15s;}
+.fgroup input:focus,.fgroup select:focus{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 3px rgba(0,112,173,0.08);}
+.fgroup input::placeholder{color:var(--gray-400);}
+.fgroup .err{color:var(--red);font-size:11px;margin-top:4px;display:none;}
+.fgroup.has-err .err{display:block;}
+.fgroup.has-err input{border-color:var(--red);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 20px;border-radius:var(--r);border:none;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:600;transition:all .15s var(--ease);white-space:nowrap;}
+.btn-primary{background:var(--blue);color:var(--white);}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,112,173,0.25);}
+.btn-outline{background:var(--white);border:1.5px solid var(--blue);color:var(--blue);}
+.btn-outline:hover{background:var(--blue-light);}
+.btn-ghost{background:var(--gray-100);border:1px solid var(--gray-200);color:var(--gray-700);}
+.btn-ghost:hover{background:var(--gray-200);color:var(--gray-900);}
+.btn-sm{padding:7px 14px;font-size:12px;}
+.btn-lg{padding:13px 28px;font-size:15px;width:100%;}
+.btn-danger{background:var(--red);color:var(--white);}
+.btn-danger:hover{background:#b91c1c;}
+.btn-success{background:var(--green);color:var(--white);}
+.welcome-hero{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-mid) 100%);border-radius:var(--r-xl);padding:32px 36px;color:var(--white);margin-bottom:24px;position:relative;overflow:hidden;}
+.welcome-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.06);}
+.welcome-hero::after{content:'';position:absolute;bottom:-60px;right:80px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,0.04);}
+.wh-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;opacity:.7;margin-bottom:8px;}
+.wh-title{font-size:26px;font-weight:800;margin-bottom:6px;}
+.wh-sub{font-size:14px;opacity:.75;}
+.wh-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+.btn-wh{padding:10px 20px;border-radius:var(--r);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;border:none;}
+.btn-wh-white{background:var(--white);color:var(--blue);}
+.btn-wh-white:hover{box-shadow:0 4px 16px rgba(0,0,0,0.15);transform:translateY(-1px);}
+.btn-wh-outline{background:transparent;border:1.5px solid rgba(255,255,255,0.5);color:var(--white);}
+.btn-wh-outline:hover{background:rgba(255,255,255,0.1);}
+.flow-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.flow-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-xl);padding:24px;cursor:pointer;transition:all .2s var(--ease);}
+.flow-card:hover{border-color:var(--blue);box-shadow:var(--sh-lg);transform:translateY(-2px);}
+.fc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;}
+.fc-icon.blue{background:var(--blue-light);color:var(--blue);}
+.fc-icon.green{background:var(--green-light);color:var(--green);}
+.fc-icon.amber{background:var(--amber-light);color:var(--amber);}
+.fc-title{font-size:15px;font-weight:700;color:var(--black);margin-bottom:5px;}
+.fc-desc{font-size:12px;color:var(--gray-500);line-height:1.5;}
+.fc-arrow{margin-top:14px;color:var(--blue);font-size:12px;font-weight:600;}
+.card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--sh);}
+.card-title{font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+.card-title i{color:var(--blue);}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-title{font-size:16px;font-weight:700;color:var(--black);}
+.section-sub{font-size:12px;color:var(--gray-500);margin-top:2px;}
+.steps-bar{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-lg);padding:18px 22px;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.step-item{display:flex;align-items:center;gap:8px;}
+.step-num{width:26px;height:26px;border-radius:50%;border:2px solid #d1d5db;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gray-400);transition:all .2s;font-family:var(--mono);}
+.step-item.active .step-num{border-color:var(--blue);background:var(--blue);color:white;}
+.step-item.done .step-num{border-color:var(--green);background:var(--green);color:white;}
+.step-label{font-size:12px;font-weight:600;color:var(--gray-400);}
+.step-item.active .step-label{color:var(--blue);}
+.step-item.done .step-label{color:var(--green);}
+.step-connector{flex:1;height:2px;background:var(--gray-200);border-radius:1px;min-width:20px;}
+.step-item.done+.step-connector{background:var(--green);}
+.opt-grid{display:grid;gap:10px;}
+.opt-grid.cols2{grid-template-columns:1fr 1fr;}
+.opt-grid.cols3{grid-template-columns:1fr 1fr 1fr;}
+.opt-grid.cols4{grid-template-columns:repeat(4,1fr);}
+.opt-grid.cols5{grid-template-columns:repeat(5,1fr);}
+.opt-card{background:var(--white);border:1.5px solid var(--gray-200);border-radius:var(--r-lg);padding:16px 14px;text-align:center;cursor:pointer;transition:all .15s;}
+.opt-card:hover{border-color:var(--blue);background:var(--blue-xlight);}
+.opt-card.selected{border-color:var(--blue);background:var(--blue-light);}
+.opt-card-icon{font-size:22px;margin-bottom:8px;}
+.opt-card-title{font-size:13px;font-weight:700;color:var(--gray-900);}
+.opt-card-desc{font-size:11px;color:var(--gray-500);margin-top:3px;line-height:1.4;}
+.chip-group{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;}
+.chip{padding:6px 14px;border-radius:20px;background:var(--gray-100);border:1.5px solid var(--gray-200);font-size:12px;font-weight:600;color:var(--gray-700);cursor:pointer;transition:all .12s;user-select:none;}
+.chip:hover{border-color:var(--blue);color:var(--blue);}
+.chip.sel{background:var(--blue);border-color:var(--blue);color:white;}
+.quiz-wrap{max-width:760px;margin:0 auto;}
+.quiz-header{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-lg);padding:16px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.qh-left .qh-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);}
+.qh-left .qh-num{font-size:20px;font-weight:800;color:var(--black);font-family:var(--mono);}
+.quiz-prog{height:6px;background:var(--gray-200);border-radius:3px;overflow:hidden;margin:10px 0 0;width:100%;}
+.quiz-prog-fill{height:100%;background:var(--blue);border-radius:3px;transition:width .4s var(--ease);}
+.quiz-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--sh);}
+.qc-meta{background:var(--gray-50);border-bottom:1px solid var(--gray-200);padding:12px 20px;display:flex;gap:10px;align-items:center;}
+.qc-skill{background:var(--blue-light);color:var(--blue);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;}
+.qc-type-tech{background:rgba(5,150,105,.1);color:var(--green);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.qc-type-sit{background:var(--amber-light);color:var(--amber);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.qc-body{padding:24px 22px;}
+.q-text{font-size:15px;font-weight:600;color:var(--black);line-height:1.65;margin-bottom:20px;}
+.opts{display:flex;flex-direction:column;gap:8px;}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:var(--r);background:var(--gray-50);border:1.5px solid var(--gray-200);cursor:pointer;transition:all .13s;font-size:13px;color:var(--gray-700);}
+.opt:hover{border-color:var(--blue);background:var(--blue-xlight);}
+.opt.sel{border-color:var(--blue);background:var(--blue-light);color:var(--blue);font-weight:600;}
+.opt.correct{border-color:var(--green);background:var(--green-light);color:var(--green);}
+.opt.wrong{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.opt-letter{width:24px;height:24px;border-radius:50%;border:1.5px solid #d1d5db;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;font-family:var(--mono);color:var(--gray-400);transition:all .13s;}
+.opt.sel .opt-letter{border-color:var(--blue);background:var(--blue);color:white;}
+.opt.correct .opt-letter{border-color:var(--green);background:var(--green);color:white;}
+.opt.wrong .opt-letter{border-color:var(--red);background:var(--red);color:white;}
+.qc-foot{padding:16px 22px;border-top:1px solid var(--gray-100);display:flex;justify-content:space-between;align-items:center;}
+.result-hero{border-radius:var(--r-xl);padding:24px;text-align:center;}
+.rh-pass{background:var(--green-light);border:1px solid rgba(5,150,105,.2);}
+.rh-dev{background:var(--amber-light);border:1px solid rgba(217,119,6,.2);}
+.rh-fail{background:var(--red-light);border:1px solid rgba(220,38,38,.12);}
+.rh-score{font-size:48px;font-weight:800;font-family:var(--mono);color:var(--gray-900);}
+.rh-tag{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;margin-top:8px;}
+.rh-pass .rh-tag{background:var(--green);color:white;}
+.rh-dev .rh-tag{background:var(--amber);color:white;}
+.rh-fail .rh-tag{background:var(--red);color:white;}
+.rh-msg{font-size:12px;color:var(--gray-500);margin-top:6px;}
+.res-list{display:flex;flex-direction:column;gap:8px;}
+.res-card{display:flex;gap:12px;padding:14px;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-lg);transition:all .15s;}
+.res-card:hover{border-color:var(--blue);box-shadow:var(--sh);}
+.res-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--gray-50);}
+.res-body{flex:1;}
+.rtype{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);}
+.rtitle{font-size:13px;font-weight:600;color:var(--gray-900);}
+.rdur{font-size:11px;color:var(--gray-400);font-weight:400;}
+.rdesc{font-size:11px;color:var(--gray-500);}
+.res-card a{font-size:12px;color:var(--blue);text-decoration:none;font-weight:600;margin-top:4px;display:inline-block;}
+.res-card a:hover{text-decoration:underline;}
+.concept-item{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:2px;}
+.ci-level{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.ci-level.beg{background:var(--green-light);color:var(--green);}
+.ci-level.int{background:var(--amber-light);color:var(--amber);}
+.ci-level.adv{background:var(--red-light);color:var(--red);}
+.ci-title{font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:4px;}
+.ci-desc{font-size:12px;color:var(--gray-600,#4b5563);line-height:1.6;}
+.ci-link{font-size:12px;color:var(--blue);text-decoration:none;font-weight:600;display:inline-block;margin-top:6px;}
+.term-chip{display:inline-block;background:var(--blue-xlight);border:1px solid var(--blue-light);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--blue);font-weight:600;margin:2px;}
+.tool-chip{display:inline-flex;align-items:center;gap:5px;background:var(--gray-100);border:1px solid var(--gray-200);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--gray-700);font-weight:500;margin:2px;}
+.flowchart{display:flex;flex-direction:column;align-items:center;}
+.fc-step{background:var(--blue-xlight);border:1px solid var(--blue-light);border-radius:var(--r);padding:10px 20px;font-size:13px;font-weight:600;color:var(--blue-dark);text-align:center;min-width:240px;max-width:400px;width:100%;}
+.fc-arrow-down{width:2px;height:24px;background:var(--blue-light);position:relative;margin:0 auto;}
+.fc-arrow-down::after{content:'';position:absolute;bottom:0;left:-5px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--blue);}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0;}
+.sk-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r);padding:12px 14px;}
+.sk-name{font-size:11px;font-weight:700;color:var(--gray-700);margin-bottom:4px;}
+.sk-pct{font-size:15px;font-weight:800;font-family:var(--mono);margin-bottom:5px;}
+.sk-bar{height:4px;background:var(--gray-200);border-radius:2px;overflow:hidden;}
+.sk-fill{height:100%;border-radius:2px;}
+.roadmap{display:flex;flex-direction:column;gap:12px;}
+.rm-item{display:flex;gap:14px;align-items:flex-start;}
+.rm-dot{width:28px;height:28px;border-radius:50%;background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:var(--mono);}
+.rm-content{flex:1;}
+.rm-title{font-size:13px;font-weight:700;color:var(--gray-900);}
+.rm-desc{font-size:12px;color:var(--gray-500);margin-top:2px;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-blue{background:var(--blue-light);color:var(--blue);border:1px solid rgba(0,112,173,.15);}
+.badge-green{background:var(--green-light);color:var(--green);border:1px solid rgba(5,150,105,.15);}
+.badge-red{background:var(--red-light);color:var(--red);border:1px solid rgba(220,38,38,.12);}
+.badge-amber{background:var(--amber-light);color:var(--amber);border:1px solid rgba(217,119,6,.15);}
+.divider{height:1px;background:var(--gray-200);margin:18px 0;}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--gray-400);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--gray-200);}
+.loading-bar{height:3px;background:var(--gray-200);border-radius:2px;overflow:hidden;margin:8px 0;}
+.loading-fill{height:100%;background:var(--blue);border-radius:2px;animation:loadpulse 1.5s ease-in-out infinite;}
+@keyframes loadpulse{0%{width:0%}50%{width:70%}100%{width:100%}}
+.info-box{background:var(--blue-xlight);border:1px solid var(--blue-light);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--blue-dark);display:flex;gap:10px;align-items:flex-start;margin:12px 0;}
+.info-box i{color:var(--blue);flex-shrink:0;margin-top:2px;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeIn .3s var(--ease) both;}
+.report-wrap{max-width:800px;margin:0 auto;}
+.report-hero{background:linear-gradient(135deg,var(--blue),var(--blue-mid));border-radius:var(--r-xl);padding:28px 32px;color:white;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;}
+.rh2{font-size:22px;font-weight:800;}
+.rh2-sub{font-size:12px;opacity:.7;margin-top:4px;}
+@media(max-width:900px){.flow-cards{grid-template-columns:1fr;}.ru-grid{grid-template-columns:1fr;}.opt-grid.cols3{grid-template-columns:1fr 1fr;}.opt-grid.cols5{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" style="position:fixed;inset:0;background:var(--gray-50);display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity .4s,transform .4s;">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="login-logo-box">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div style="font-size:20px;font-weight:800;color:var(--black);">Capgemini</div>
+        <div style="font-size:11px;color:var(--blue);font-weight:600;letter-spacing:.5px;">Readiness Platform</div>
+      </div>
+    </div>
+    <div class="login-card">
+      <div class="login-eyebrow">Internal Learning Tool</div>
+      <div class="login-h">Welcome Back</div>
+      <div class="login-sub-text">Assessment · Upskilling · Role Understanding</div>
+      <div class="fgroup" id="fg-name">
+        <label>Full Name</label>
+        <input type="text" id="i-name" placeholder="e.g. Priya Sharma" autocomplete="off"/>
+        <div class="err">Please enter your full name</div>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="doLogin()">
+        <i class="fa fa-arrow-right-to-bracket"></i> Get Started
+      </button>
+      <div style="margin-top:16px;text-align:center;font-size:12px;color:var(--gray-400);">
+        <i class="fa fa-shield-halved"></i> &nbsp;Internal use only · Data stored locally
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo-box">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="sb-brand-text">Capgemini</div>
+        <div style="font-size:10px;color:var(--blue);font-weight:600;letter-spacing:.5px;">Readiness Platform</div>
+      </div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av" id="sb-av">?</div>
+      <div style="overflow:hidden;">
+        <div class="sb-uname" id="sb-uname">—</div>
+        <div class="sb-urole" id="sb-urole">Select a flow to begin</div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section-label">Navigate</div>
+      <div class="sb-item active" id="nav-home" onclick="showHome()"><i class="fa fa-house"></i> Home</div>
+      <div class="sb-item" id="nav-interview" onclick="startFlow('interview')"><i class="fa fa-bullseye"></i> Interview Ready</div>
+      <div class="sb-item" id="nav-upskill" onclick="startFlow('upskill')"><i class="fa fa-chart-line"></i> Upskilling</div>
+      <div class="sb-item" id="nav-role" onclick="startFlow('role')"><i class="fa fa-compass"></i> Understand Role</div>
+      <div class="sb-item" id="nav-report" onclick="showReport()" style="display:none;"><i class="fa fa-file-chart-column"></i> My Report <span class="sb-badge">1</span></div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-logout" onclick="doLogout()"><i class="fa fa-right-from-bracket"></i> Sign out</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Home</div>
+        <div class="topbar-sub" id="topbar-sub">Capgemini Readiness Platform</div>
+      </div>
+      <div class="topbar-actions" id="topbar-acts"></div>
+    </div>
+
+    <!-- HOME -->
+    <div class="panel active" id="panel-home">
+      <div class="panel-scroll">
+        <div class="welcome-hero fade-in">
+          <div class="wh-eyebrow">Capgemini Internal</div>
+          <div class="wh-title">Your Readiness Hub</div>
+          <div class="wh-sub">Choose a path below to prepare for interviews, upskill for your role, or understand your career track.</div>
+          <div class="wh-actions">
+            <button class="btn-wh btn-wh-white" onclick="startFlow('interview')"><i class="fa fa-bullseye"></i> Interview Ready</button>
+            <button class="btn-wh btn-wh-outline" onclick="startFlow('upskill')"><i class="fa fa-chart-line"></i> Start Upskilling</button>
+            <button class="btn-wh btn-wh-outline" onclick="startFlow('role')"><i class="fa fa-compass"></i> Understand My Role</button>
+          </div>
+        </div>
+        <div class="flow-cards fade-in">
+          <div class="flow-card" onclick="startFlow('interview')">
+            <div class="fc-icon blue"><i class="fa fa-bullseye"></i></div>
+            <div class="fc-title">Interview Ready</div>
+            <div class="fc-desc">Take a skill assessment, analyze your performance, and get curated learning recommendations.</div>
+            <div class="fc-arrow">Quiz → Analysis → Learning <i class="fa fa-arrow-right"></i></div>
+          </div>
+          <div class="flow-card" onclick="startFlow('upskill')">
+            <div class="fc-icon green"><i class="fa fa-chart-line"></i></div>
+            <div class="fc-title">Upskilling</div>
+            <div class="fc-desc">Learn first with structured resources, then validate your knowledge with a quiz.</div>
+            <div class="fc-arrow">Learning → Quiz <i class="fa fa-arrow-right"></i></div>
+          </div>
+          <div class="flow-card" onclick="startFlow('role')">
+            <div class="fc-icon amber"><i class="fa fa-compass"></i></div>
+            <div class="fc-title">Understand My Role</div>
+            <div class="fc-desc">Deep-dive into role overview, terms, concepts, tools, abbreviations, workflows and resources.</div>
+            <div class="fc-arrow">Full Role Guide <i class="fa fa-arrow-right"></i></div>
+          </div>
+        </div>
+        <div class="info-box fade-in">
+          <i class="fa fa-circle-info"></i>
+          <div>You can <strong>exit any flow anytime</strong> using the sidebar navigation. Switch between flows freely without losing progress.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERVIEW READY -->
+    <div class="panel" id="panel-interview">
+      <div class="panel-scroll" id="ir-content"></div>
+    </div>
+
+    <!-- UPSKILLING -->
+    <div class="panel" id="panel-upskill">
+      <div class="panel-scroll" id="up-content"></div>
+    </div>
+
+    <!-- ROLE UNDERSTANDING -->
+    <div class="panel" id="panel-role">
+      <div class="panel-scroll" id="role-content"></div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="panel" id="panel-report">
+      <div class="panel-scroll" id="report-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   QUESTION BANK
+═══════════════════════════════════════════════════════ */
+const ALL_QUESTIONS = [
+  // ── Business Analyst ──
+  {role:"Business Analyst",skill:"Business Analysis",level:"Beginner",type:"technical",q:"What is the primary goal of business analysis?",opts:["Identify business needs","Write technical code","Design UI layouts","Manage payroll"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Beginner",type:"technical",q:"Which document defines business requirements at a high level?",opts:["BRD","Test Case","API Spec","Code Script"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Beginner",type:"technical",q:"Who is the main stakeholder in requirement validation?",opts:["Business user","Developer intern","HR manager","Sales agent"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Beginner",type:"technical",q:"What is a key responsibility of a BA?",opts:["Translate business needs","Write backend code","Deploy servers","Manage accounts"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Beginner",type:"technical",q:"Which technique helps understand workflows?",opts:["Process mapping","Code debugging","UI coloring","Server testing"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",type:"technical",q:"What does gap analysis identify?",opts:["Difference between current and future state","Employee performance gaps","Salary issues","UI bugs"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",type:"technical",q:"Which method gathers user requirements effectively?",opts:["Stakeholder interviews","Server logs review","Code testing","Database tuning"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",type:"technical",q:"What is a use case?",opts:["Interaction between user and system","Code module","Database schema","Network diagram"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",type:"technical",q:"What is requirement prioritization?",opts:["Ranking based on importance","Writing documentation","Testing features","Deploying code"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",type:"technical",q:"Which framework helps structure thinking?",opts:["SWOT analysis","HTML coding","Server config","API testing"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",type:"technical",q:"What is a business capability model?",opts:["Representation of business functions","Code architecture","Server layout","UI design"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",type:"technical",q:"What is value stream mapping used for?",opts:["Improving processes","Writing APIs","Fixing UI bugs","Database backup"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",type:"technical",q:"Which approach ensures continuous improvement?",opts:["Agile methodology","Waterfall only","Manual testing","Static planning"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",type:"technical",q:"What is root cause analysis?",opts:["Finding underlying issue","Writing reports","Testing UI","Monitoring logs"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",type:"technical",q:"Which metric measures process efficiency?",opts:["Cycle time","Color scheme","Code length","UI clicks"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Beginner",type:"situational",q:"A stakeholder is unclear about requirements. What should you do?",opts:["Clarify through discussion","Ignore and proceed","Delay project indefinitely","Ask developer to decide"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",type:"situational",q:"Two stakeholders give conflicting inputs. What is the best approach?",opts:["Facilitate alignment meeting","Choose one randomly","Ignore both inputs","Escalate immediately"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",type:"situational",q:"Requirements keep changing frequently. What should you do?",opts:["Implement change control","Reject all changes","Ignore updates","Delay project"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",type:"situational",q:"A project is failing due to unclear scope. What should you do?",opts:["Re-define scope clearly","Continue execution","Blame team","Stop communication"],ans:0},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",type:"situational",q:"A senior stakeholder pushes unrealistic deadlines. What should you do?",opts:["Negotiate with data","Accept blindly","Ignore timeline","Delay silently"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Beginner",type:"technical",q:"What is the main goal of requirement gathering?",opts:["Understand user needs","Write code modules","Design UI screens","Manage servers"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Beginner",type:"technical",q:"Which technique is commonly used to gather requirements?",opts:["Interviews","Code review","Server setup","UI testing"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Beginner",type:"technical",q:"What type of requirement describes system behavior?",opts:["Functional requirement","UI theme","Server logs","Database index"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Beginner",type:"technical",q:"What type defines performance constraints?",opts:["Non-functional requirement","Code script","UI design","Test case"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Beginner",type:"technical",q:"Which document captures requirements formally?",opts:["BRD","Source code","API log","Test run"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Intermediate",type:"technical",q:"What is requirement elicitation?",opts:["Collecting requirements","Testing code","Deploying apps","Managing payroll"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Intermediate",type:"technical",q:"Which method helps group user needs visually?",opts:["Affinity diagram","Code compilation","Server mapping","UI wireframe"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Intermediate",type:"technical",q:"What is a user story?",opts:["Short description of feature","Database table","Server config","Test report"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Intermediate",type:"technical",q:"What is MoSCoW prioritization?",opts:["Must Should Could Won't framework","Database sorting","Code logic method","UI alignment rule"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Advanced",type:"technical",q:"What is requirement traceability?",opts:["Tracking requirement lifecycle","Writing reports","Testing UI","Managing logs"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Advanced",type:"technical",q:"What is acceptance criteria?",opts:["Conditions for feature success","Code comments","Server logs","UI design"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Beginner",type:"situational",q:"A user is unable to explain requirements clearly. What should you do?",opts:["Ask probing questions","Ignore user input","Delay project","Ask developer to decide"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Intermediate",type:"situational",q:"Multiple stakeholders request different features. What should you do?",opts:["Prioritize based on value","Implement all immediately","Ignore conflicts","Delay indefinitely"],ans:0},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Advanced",type:"situational",q:"A critical requirement is missing late in project. What should you do?",opts:["Assess impact and update scope","Ignore it","Blame team","Delay delivery silently"],ans:0},
+  {role:"Business Analyst",skill:"Stakeholder Management",level:"Beginner",type:"technical",q:"Who is a stakeholder?",opts:["Anyone impacted by project","Only developers","Only managers","Only testers"],ans:0},
+  {role:"Business Analyst",skill:"Stakeholder Management",level:"Beginner",type:"technical",q:"What is stakeholder mapping?",opts:["Identifying stakeholder influence","Writing code","Designing UI","Testing software"],ans:0},
+  {role:"Business Analyst",skill:"Stakeholder Management",level:"Intermediate",type:"technical",q:"What is RACI matrix?",opts:["Responsibility assignment tool","Database schema","UI layout","Testing method"],ans:0},
+  {role:"Business Analyst",skill:"Stakeholder Management",level:"Advanced",type:"technical",q:"What is influence without authority?",opts:["Guiding decisions without power","Managing servers","Writing code","Testing UI"],ans:0},
+  {role:"Business Analyst",skill:"Stakeholder Management",level:"Advanced",type:"situational",q:"Stakeholders are misaligned on goals. What should you do?",opts:["Re-align objectives clearly","Proceed anyway","Ignore differences","Delay communication"],ans:0},
+  {role:"Business Analyst",skill:"SQL",level:"Beginner",type:"technical",q:"What does SQL stand for?",opts:["Structured Query Language","Simple Query Logic","System Query Layer","Standard Question List"],ans:0},
+  {role:"Business Analyst",skill:"SQL",level:"Beginner",type:"technical",q:"Which SQL statement retrieves data?",opts:["SELECT","INSERT","UPDATE","DELETE"],ans:0},
+  {role:"Business Analyst",skill:"SQL",level:"Beginner",type:"technical",q:"Which clause filters records?",opts:["WHERE","ORDER BY","GROUP BY","JOIN"],ans:0},
+  {role:"Business Analyst",skill:"SQL",level:"Intermediate",type:"technical",q:"What does INNER JOIN do?",opts:["Returns matching rows","Returns all rows","Deletes duplicates","Sorts data"],ans:0},
+  {role:"Business Analyst",skill:"SQL",level:"Intermediate",type:"technical",q:"What does GROUP BY do?",opts:["Aggregates data","Filters rows","Sorts results","Deletes data"],ans:0},
+  {role:"Business Analyst",skill:"SQL",level:"Advanced",type:"technical",q:"What is a CTE?",opts:["Temporary result set","Primary key","Table index","Join condition"],ans:0},
+  {role:"Business Analyst",skill:"SQL",level:"Advanced",type:"technical",q:"What is a window function?",opts:["Performs calculation across rows","Deletes rows","Creates table","Sorts columns"],ans:0},
+  {role:"Business Analyst",skill:"SQL",level:"Advanced",type:"situational",q:"Data duplication is observed. What should you do?",opts:["Apply normalization","Ignore issue","Delete all data","Restart server"],ans:0},
+  {role:"Business Analyst",skill:"Data Analysis",level:"Beginner",type:"technical",q:"What is data analysis?",opts:["Inspecting data for insights","Writing code","Designing UI","Managing servers"],ans:0},
+  {role:"Business Analyst",skill:"Data Analysis",level:"Intermediate",type:"technical",q:"What is exploratory data analysis?",opts:["Understanding data patterns","Writing code","Testing system","Deploying app"],ans:0},
+  {role:"Business Analyst",skill:"Data Analysis",level:"Advanced",type:"technical",q:"What is regression?",opts:["Modeling relationships","Sorting data","Deleting data","Grouping rows"],ans:0},
+  {role:"Business Analyst",skill:"Data Visualization",level:"Beginner",type:"technical",q:"What is a bar chart used for?",opts:["Comparing categories","Showing trends over time","Displaying proportions","Mapping locations"],ans:0},
+  {role:"Business Analyst",skill:"Data Visualization",level:"Intermediate",type:"technical",q:"What is data storytelling?",opts:["Communicating insights with visuals","Writing code","Testing UI","Managing servers"],ans:0},
+  {role:"Business Analyst",skill:"Data Visualization",level:"Advanced",type:"technical",q:"What is visualization bias?",opts:["Misleading representation of data","Correct analysis","Data cleaning method","Sorting technique"],ans:0},
+
+  // ── Technical Business Analyst ──
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Beginner",type:"technical",q:"What distinguishes a Technical BA from a regular BA?",opts:["Bridges technical and business requirements","Only writes code","Only tests software","Manages infrastructure"],ans:0},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Beginner",type:"technical",q:"What is an API in the context of a TBA?",opts:["Interface enabling systems to communicate","A type of database","A UI framework","A test case format"],ans:0},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Intermediate",type:"technical",q:"What is a data flow diagram?",opts:["Shows how data moves through a system","Displays UI wireframes","Documents test cases","Shows server infrastructure"],ans:0},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Intermediate",type:"technical",q:"What does UML stand for?",opts:["Unified Modeling Language","Universal Markup Language","Unified Management Layer","User Model Logic"],ans:0},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Advanced",type:"technical",q:"What is system integration testing?",opts:["Testing combined components","Testing individual units","Testing UI only","Testing database only"],ans:0},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Beginner",type:"situational",q:"A developer says a requirement is technically infeasible. What should you do?",opts:["Explore alternative technical solutions","Accept the constraint","Escalate to manager","Remove the requirement"],ans:0},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Intermediate",type:"situational",q:"Two systems have incompatible data formats. What should you do?",opts:["Design a data transformation layer","Ignore incompatibility","Use only one system","Delay integration"],ans:0},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Advanced",type:"situational",q:"A legacy system has no documentation. How do you analyse it?",opts:["Reverse engineer and document","Assume it works","Skip analysis","Rebuild from scratch"],ans:0},
+  {role:"Technical Business Analyst",skill:"Systems Thinking",level:"Beginner",type:"technical",q:"What is a functional specification?",opts:["Detailed description of system behavior","A UI mockup","A server config","A test plan"],ans:0},
+  {role:"Technical Business Analyst",skill:"Systems Thinking",level:"Intermediate",type:"technical",q:"What is a non-functional requirement example?",opts:["System response time under 2 seconds","Add login button","Show user name","Store user email"],ans:0},
+  {role:"Technical Business Analyst",skill:"Systems Thinking",level:"Advanced",type:"technical",q:"What is event-driven architecture?",opts:["System reacts to events asynchronously","Synchronous processing only","Static data storage","UI rendering method"],ans:0},
+  {role:"Technical Business Analyst",skill:"Systems Thinking",level:"Beginner",type:"situational",q:"Users complain a system is too slow. What do you analyse first?",opts:["Performance bottlenecks and NFRs","UI color scheme","Database field names","Server brand"],ans:0},
+  {role:"Technical Business Analyst",skill:"SQL & Data",level:"Beginner",type:"technical",q:"Why does a TBA need SQL skills?",opts:["To query and validate data independently","To replace the DBA","To write application code","To design UI"],ans:0},
+  {role:"Technical Business Analyst",skill:"SQL & Data",level:"Intermediate",type:"technical",q:"What is data profiling?",opts:["Analysing data quality and structure","Sorting database tables","Deleting unused records","Creating UI reports"],ans:0},
+  {role:"Technical Business Analyst",skill:"SQL & Data",level:"Advanced",type:"technical",q:"What is data lineage?",opts:["Tracking data origin and transformations","Sorting data alphabetically","Deleting duplicate rows","Writing ETL code"],ans:0},
+  {role:"Technical Business Analyst",skill:"SQL & Data",level:"Intermediate",type:"situational",q:"Data from two systems doesn't reconcile. What should you do?",opts:["Trace data lineage and identify discrepancy","Ignore the difference","Use random data","Restart systems"],ans:0},
+
+  // ── Product Manager ──
+  {role:"Product Manager",skill:"Product Thinking",level:"Beginner",type:"technical",q:"What is product thinking?",opts:["Solving user problems","Writing code","Designing UI only","Managing servers"],ans:0},
+  {role:"Product Manager",skill:"Product Thinking",level:"Beginner",type:"technical",q:"What is MVP?",opts:["Minimum viable product","Maximum value product","Most valuable plan","Managed version product"],ans:0},
+  {role:"Product Manager",skill:"Product Thinking",level:"Intermediate",type:"technical",q:"What is product-market fit?",opts:["Product satisfies market need","Product is fully built","Product has many features","Product is profitable"],ans:0},
+  {role:"Product Manager",skill:"Product Thinking",level:"Intermediate",type:"technical",q:"What is user persona?",opts:["Representation of target user","Code template","Database table","UI layout"],ans:0},
+  {role:"Product Manager",skill:"Product Thinking",level:"Advanced",type:"technical",q:"What is product differentiation?",opts:["Unique value vs competitors","More features","Better UI","Lower cost only"],ans:0},
+  {role:"Product Manager",skill:"Product Thinking",level:"Beginner",type:"situational",q:"Users are not engaging with product. What should you do?",opts:["Understand user needs","Add random features","Ignore issue","Change UI colors"],ans:0},
+  {role:"Product Manager",skill:"Product Thinking",level:"Advanced",type:"situational",q:"A product is losing market share. What should you do?",opts:["Re-evaluate product strategy","Ignore trend","Blame team","Reduce features"],ans:0},
+  {role:"Product Manager",skill:"Product Strategy",level:"Beginner",type:"technical",q:"What is product strategy?",opts:["Plan to achieve product goals","Code structure","UI design","Server setup"],ans:0},
+  {role:"Product Manager",skill:"Product Strategy",level:"Intermediate",type:"technical",q:"What is North Star metric?",opts:["Key success metric","Code metric","UI metric","Server metric"],ans:0},
+  {role:"Product Manager",skill:"Product Strategy",level:"Advanced",type:"technical",q:"What is product moat?",opts:["Sustainable advantage","Temporary feature","UI design","Server speed"],ans:0},
+  {role:"Product Manager",skill:"Product Strategy",level:"Intermediate",type:"situational",q:"Competitor launches better feature. What should you do?",opts:["Evaluate and respond strategically","Copy immediately","Ignore competitor","Delay action"],ans:0},
+  {role:"Product Manager",skill:"Roadmapping",level:"Beginner",type:"technical",q:"What is a product roadmap?",opts:["Plan of product direction","Code structure","UI design","Server setup"],ans:0},
+  {role:"Product Manager",skill:"Roadmapping",level:"Intermediate",type:"technical",q:"What is prioritization in roadmap?",opts:["Ranking features by importance","Writing code","Designing UI","Testing system"],ans:0},
+  {role:"Product Manager",skill:"Roadmapping",level:"Advanced",type:"technical",q:"What is outcome-based roadmap?",opts:["Focus on results not features","Feature list only","Code structure","UI layout"],ans:0},
+  {role:"Product Manager",skill:"Roadmapping",level:"Advanced",type:"situational",q:"Roadmap is misaligned with goals. What should you do?",opts:["Realign with strategy","Ignore mismatch","Delay project","Add features"],ans:0},
+  {role:"Product Manager",skill:"Metrics & KPIs",level:"Beginner",type:"technical",q:"What is a KPI?",opts:["Key performance indicator","Code parameter","UI element","Server metric"],ans:0},
+  {role:"Product Manager",skill:"Metrics & KPIs",level:"Intermediate",type:"technical",q:"What is retention rate?",opts:["Users returning over time","New users acquired","Total revenue","Server uptime"],ans:0},
+  {role:"Product Manager",skill:"Metrics & KPIs",level:"Advanced",type:"technical",q:"What is cohort analysis?",opts:["Analyzing user groups over time","Sorting data","Deleting records","Grouping code"],ans:0},
+  {role:"Product Manager",skill:"Metrics & KPIs",level:"Intermediate",type:"situational",q:"Conversion rate is low. What should you do?",opts:["Optimize user journey","Ignore metric","Increase pricing","Add features randomly"],ans:0},
+  {role:"Product Manager",skill:"User Stories",level:"Beginner",type:"technical",q:"What is a user story?",opts:["Short description of feature","Code module","Database table","Server config"],ans:0},
+  {role:"Product Manager",skill:"User Stories",level:"Intermediate",type:"technical",q:"What is acceptance criteria?",opts:["Conditions for success","Code logic","UI design","Server config"],ans:0},
+  {role:"Product Manager",skill:"User Stories",level:"Advanced",type:"technical",q:"What is INVEST principle?",opts:["Guidelines for good stories","Code rule","UI design standard","Server config"],ans:0},
+  {role:"Product Manager",skill:"Agile",level:"Beginner",type:"technical",q:"What is Agile?",opts:["Iterative development approach","Fixed development method","Code structure","UI design"],ans:0},
+  {role:"Product Manager",skill:"Agile",level:"Intermediate",type:"technical",q:"What is velocity?",opts:["Work completed per sprint","Code speed","UI performance","Server load"],ans:0},
+  {role:"Product Manager",skill:"Agile",level:"Advanced",type:"situational",q:"Team struggles with Agile adoption. What should you do?",opts:["Provide guidance and support","Ignore issue","Force process","Delay project"],ans:0},
+
+  // ── Product Owner ──
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Beginner",type:"technical",q:"What is Scrum?",opts:["Agile framework","Programming language","UI tool","Database system"],ans:0},
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Beginner",type:"technical",q:"What is a sprint?",opts:["Time-boxed iteration","Code module","UI layout","Server setup"],ans:0},
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Intermediate",type:"technical",q:"What is sprint planning?",opts:["Planning sprint tasks","Code review","UI design","Server setup"],ans:0},
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Intermediate",type:"technical",q:"What is a retrospective?",opts:["Sprint improvement meeting","Code review","UI test","Performance check"],ans:0},
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Advanced",type:"technical",q:"What is Agile scaling?",opts:["Applying Agile at scale","Small team Agile","Code scaling","UI scaling"],ans:0},
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Beginner",type:"situational",q:"Team doesn't understand Definition of Done. What should you do?",opts:["Clarify and document DoD together","Ignore confusion","Remove DoD","Blame team"],ans:0},
+  {role:"Product Owner",skill:"Backlog Management",level:"Beginner",type:"technical",q:"What is backlog refinement?",opts:["Improving backlog items","Deleting backlog","Sorting code","Testing system"],ans:0},
+  {role:"Product Owner",skill:"Backlog Management",level:"Intermediate",type:"technical",q:"What is story prioritization?",opts:["Ordering stories by value","Writing code","Testing UI","Managing logs"],ans:0},
+  {role:"Product Owner",skill:"Backlog Management",level:"Intermediate",type:"technical",q:"What is the purpose of story points?",opts:["Estimating relative effort","Measuring time in hours","Counting bugs","Tracking lines of code"],ans:0},
+  {role:"Product Owner",skill:"Backlog Management",level:"Advanced",type:"technical",q:"What is WSJF?",opts:["Weighted Shortest Job First prioritization","Weekly Sprint Job Framework","Work Sprint Job Forecast","Weighted Story Job File"],ans:0},
+  {role:"Product Owner",skill:"Backlog Management",level:"Advanced",type:"situational",q:"Sprint backlog is overloaded. What should you do?",opts:["Reprioritize and descope lower value items","Add more developers","Extend sprint","Ignore overload"],ans:0},
+  {role:"Product Owner",skill:"Stakeholder Management",level:"Beginner",type:"technical",q:"What is a stakeholder?",opts:["Person affected by product","Developer only","Tester only","Manager only"],ans:0},
+  {role:"Product Owner",skill:"Stakeholder Management",level:"Intermediate",type:"technical",q:"How does a PO manage conflicting stakeholder demands?",opts:["Facilitate alignment using value data","Choose the loudest voice","Ignore conflicts","Escalate all decisions"],ans:0},
+  {role:"Product Owner",skill:"Stakeholder Management",level:"Advanced",type:"situational",q:"An executive bypasses the PO and directs developers directly. What should you do?",opts:["Address with Scrum Master and re-establish process","Ignore the situation","Accept bypass","Blame team"],ans:0},
+
+  // ── Data Product Manager ──
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Beginner",type:"technical",q:"What is a data product?",opts:["A product that delivers value through data","Any software product","A database schema","A reporting tool"],ans:0},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Beginner",type:"technical",q:"What is data governance?",opts:["Policies ensuring data quality and security","Writing code","UI design","Server setup"],ans:0},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Intermediate",type:"technical",q:"What is a data catalogue?",opts:["Inventory of available data assets","Product pricing guide","UI component library","Server log index"],ans:0},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Intermediate",type:"technical",q:"What is a data mesh?",opts:["Decentralised data ownership approach","Centralised data warehouse","UI mesh layout","Server mesh network"],ans:0},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Advanced",type:"technical",q:"What is data monetisation?",opts:["Generating revenue from data assets","Spending money on data","Encrypting data","Archiving old data"],ans:0},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Beginner",type:"situational",q:"Data consumers can't find the right dataset. What should you do?",opts:["Implement a data catalogue","Ignore request","Add more data","Restrict access"],ans:0},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Intermediate",type:"situational",q:"Data quality issues are impacting decisions. What should you do?",opts:["Establish data quality framework","Ignore issues","Delete bad data","Blame data team"],ans:0},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Advanced",type:"situational",q:"Business teams are creating siloed data products. What should you do?",opts:["Design a data mesh with shared standards","Ignore silos","Force centralisation","Delete duplicate data"],ans:0},
+  {role:"Data Product Manager",skill:"Analytics & Metrics",level:"Beginner",type:"technical",q:"What is a data pipeline?",opts:["Automated data flow from source to destination","A code debugging tool","A server management tool","A UI component"],ans:0},
+  {role:"Data Product Manager",skill:"Analytics & Metrics",level:"Intermediate",type:"technical",q:"What is A/B testing?",opts:["Comparing two variants to measure impact","Testing A and B buttons","Debugging code","Server load testing"],ans:0},
+  {role:"Data Product Manager",skill:"Analytics & Metrics",level:"Advanced",type:"technical",q:"What is a feature store in ML?",opts:["Repository of reusable ML features","Code feature library","UI component store","Server feature registry"],ans:0},
+  {role:"Data Product Manager",skill:"Analytics & Metrics",level:"Intermediate",type:"situational",q:"Stakeholders want more dashboards but data team is overwhelmed. What should you do?",opts:["Prioritise by business impact","Build all dashboards","Ignore data team","Hire immediately"],ans:0},
+  {role:"Data Product Manager",skill:"Stakeholder & Communication",level:"Beginner",type:"technical",q:"What is data literacy?",opts:["Ability to read and interpret data","Reading code","Understanding servers","Writing SQL"],ans:0},
+  {role:"Data Product Manager",skill:"Stakeholder & Communication",level:"Intermediate",type:"situational",q:"A business leader dismisses data insights. What should you do?",opts:["Translate data into business language and show ROI","Accept dismissal","Remove insight","Change data"],ans:0},
+
+  // ── BI Developer ──
+  {role:"BI Developer",skill:"SQL",level:"Beginner",type:"technical",q:"What does SQL do?",opts:["Manages relational data","Designs UI","Runs servers","Writes APIs"],ans:0},
+  {role:"BI Developer",skill:"SQL",level:"Beginner",type:"technical",q:"Which statement retrieves all records from a table?",opts:["SELECT * FROM table","INSERT INTO table","UPDATE table","DELETE FROM table"],ans:0},
+  {role:"BI Developer",skill:"SQL",level:"Intermediate",type:"technical",q:"What does GROUP BY do?",opts:["Aggregates data","Filters rows","Deletes records","Sorts data"],ans:0},
+  {role:"BI Developer",skill:"SQL",level:"Advanced",type:"technical",q:"What is a window function?",opts:["Operates across row sets","Deletes rows","Creates tables","Sorts columns"],ans:0},
+  {role:"BI Developer",skill:"SQL",level:"Advanced",type:"technical",q:"What is CTE?",opts:["Temporary query result","Primary key","Table index","Join condition"],ans:0},
+  {role:"BI Developer",skill:"SQL",level:"Intermediate",type:"situational",q:"A dashboard query is running slowly. What should you do?",opts:["Optimize with indexes and query plan","Delete table","Ignore slowness","Add more columns"],ans:0},
+  {role:"BI Developer",skill:"Data Modeling",level:"Beginner",type:"technical",q:"What is a data model?",opts:["Structure of data relationships","Code structure","UI design","Server config"],ans:0},
+  {role:"BI Developer",skill:"Data Modeling",level:"Intermediate",type:"technical",q:"What is star schema?",opts:["Fact table with dimensions","Single table","UI layout","Server config"],ans:0},
+  {role:"BI Developer",skill:"Data Modeling",level:"Intermediate",type:"technical",q:"What is a fact table?",opts:["Stores measurable data","Stores metadata","UI layout","Server logs"],ans:0},
+  {role:"BI Developer",skill:"Data Modeling",level:"Advanced",type:"technical",q:"What is a slowly changing dimension?",opts:["Tracking changes over time","Static data table","Code module","Server config"],ans:0},
+  {role:"BI Developer",skill:"Data Modeling",level:"Advanced",type:"technical",q:"What is ETL?",opts:["Extract transform load process","Code testing","UI design","Server config"],ans:0},
+  {role:"BI Developer",skill:"Data Modeling",level:"Advanced",type:"situational",q:"Stakeholders need historical data but only current data is stored. What should you do?",opts:["Implement SCD Type 2","Delete history","Ignore request","Use current data only"],ans:0},
+  {role:"BI Developer",skill:"Data Visualization",level:"Beginner",type:"technical",q:"What is a dashboard?",opts:["Collection of visual insights","Code editor","Database table","Server panel"],ans:0},
+  {role:"BI Developer",skill:"Data Visualization",level:"Intermediate",type:"technical",q:"What is data storytelling?",opts:["Communicating insights visually","Writing code","Testing UI","Managing servers"],ans:0},
+  {role:"BI Developer",skill:"Data Visualization",level:"Advanced",type:"technical",q:"What is drill-down in BI?",opts:["Exploring detailed data from summary","Deleting records","Sorting rows","Adding columns"],ans:0},
+  {role:"BI Developer",skill:"Data Visualization",level:"Advanced",type:"situational",q:"A report misleads users due to poor chart choice. What should you do?",opts:["Redesign with appropriate chart type","Ignore feedback","Delete report","Add more charts"],ans:0},
+
+  // ── Scrum Master ──
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Beginner",type:"technical",q:"What is the Scrum Master's primary role?",opts:["Facilitate and remove impediments","Write code","Manage budget","Design UI"],ans:0},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Beginner",type:"technical",q:"What are the three Scrum pillars?",opts:["Transparency, Inspection, Adaptation","Plan, Do, Check","Vision, Mission, Goals","Sprint, Review, Retro"],ans:0},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Intermediate",type:"technical",q:"What is the purpose of a sprint retrospective?",opts:["Inspect and improve team process","Review completed features","Plan next sprint","Accept user stories"],ans:0},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Intermediate",type:"technical",q:"What is an impediment in Scrum?",opts:["Obstacle blocking the team","A user story","A sprint goal","A product feature"],ans:0},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Advanced",type:"technical",q:"What is Definition of Done vs Acceptance Criteria?",opts:["DoD applies to all stories; AC is story-specific","They are the same","DoD is optional","AC applies globally"],ans:0},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Beginner",type:"situational",q:"Team members are not attending Daily Scrum. What should you do?",opts:["Understand reasons and re-establish commitment","Remove the ceremony","Report to management","Cancel Daily Scrum"],ans:0},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Intermediate",type:"situational",q:"The Product Owner keeps adding scope mid-sprint. What should you do?",opts:["Protect the sprint and redirect to backlog","Accept all additions","Cancel sprint","Ignore additions"],ans:0},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Advanced",type:"situational",q:"The team is not self-organising and waits for tasks to be assigned. What should you do?",opts:["Coach team towards self-organisation","Assign tasks yourself","Escalate to manager","Remove team members"],ans:0},
+  {role:"Scrum Master",skill:"Agile Coaching",level:"Beginner",type:"technical",q:"What is servant leadership?",opts:["Leading by serving the team's needs","Commanding and controlling","Assigning all tasks","Making all decisions"],ans:0},
+  {role:"Scrum Master",skill:"Agile Coaching",level:"Intermediate",type:"technical",q:"What is a team working agreement?",opts:["Agreed norms for collaboration","Employment contract","Sprint contract","Backlog agreement"],ans:0},
+  {role:"Scrum Master",skill:"Agile Coaching",level:"Advanced",type:"technical",q:"What is psychological safety?",opts:["Team feels safe to speak up without fear","Physical workplace safety","Password security","System safety"],ans:0},
+  {role:"Scrum Master",skill:"Agile Coaching",level:"Intermediate",type:"situational",q:"Two team members have a conflict affecting delivery. What should you do?",opts:["Facilitate private resolution conversation","Ignore conflict","Report to HR immediately","Remove one member"],ans:0},
+  {role:"Scrum Master",skill:"Metrics & Reporting",level:"Beginner",type:"technical",q:"What is a burn-down chart?",opts:["Shows remaining work over time","Shows team salaries","Shows code quality","Shows UI changes"],ans:0},
+  {role:"Scrum Master",skill:"Metrics & Reporting",level:"Intermediate",type:"technical",q:"What is team velocity?",opts:["Average story points completed per sprint","Maximum team speed","Lines of code per day","Bug count"],ans:0},
+  {role:"Scrum Master",skill:"Metrics & Reporting",level:"Advanced",type:"situational",q:"Velocity is unstable across sprints. What should you do?",opts:["Analyse causes — interrupted sprints, scope creep or estimation issues","Ignore variance","Change team size","Stop measuring velocity"],ans:0},
+
+  // ── Program Manager ──
+  {role:"Program Manager",skill:"Program Governance",level:"Beginner",type:"technical",q:"What is a program vs a project?",opts:["Program is a group of related projects","Program is a single project","Program means a software application","Program is a budget plan"],ans:0},
+  {role:"Program Manager",skill:"Program Governance",level:"Intermediate",type:"technical",q:"What is a RAID log?",opts:["Risks Actions Issues Dependencies tracker","A server log format","A code review tool","A testing framework"],ans:0},
+  {role:"Program Manager",skill:"Program Governance",level:"Advanced",type:"technical",q:"What is benefits realisation management?",opts:["Ensuring expected benefits are achieved post-delivery","Counting project tasks","Managing team salaries","Tracking server uptime"],ans:0},
+  {role:"Program Manager",skill:"Program Governance",level:"Beginner",type:"situational",q:"Two projects in your program have conflicting resource needs. What should you do?",opts:["Facilitate resource prioritisation based on program goals","Ignore conflict","Escalate immediately","Let projects fight it out"],ans:0},
+  {role:"Program Manager",skill:"Program Governance",level:"Advanced",type:"situational",q:"A project goes over budget and threatens program viability. What should you do?",opts:["Reassess scope and re-plan with sponsor","Ignore overspend","Cancel program","Blame project manager"],ans:0},
+  {role:"Program Manager",skill:"Stakeholder Management",level:"Beginner",type:"technical",q:"What is a program sponsor?",opts:["Senior executive who owns program outcomes","A project tester","A code reviewer","A UI designer"],ans:0},
+  {role:"Program Manager",skill:"Stakeholder Management",level:"Intermediate",type:"technical",q:"What is stakeholder engagement planning?",opts:["Systematically planning how to communicate with stakeholders","Writing emails randomly","Monthly reporting only","Annual reviews only"],ans:0},
+  {role:"Program Manager",skill:"Stakeholder Management",level:"Advanced",type:"situational",q:"Key stakeholders are disengaged from the program. What should you do?",opts:["Re-engage with value-focused communication","Ignore disengagement","Report to HR","Stop the program"],ans:0},
+  {role:"Program Manager",skill:"Delivery Management",level:"Beginner",type:"technical",q:"What is a milestone?",opts:["Key checkpoint in a project timeline","A code module","A UI component","A server upgrade"],ans:0},
+  {role:"Program Manager",skill:"Delivery Management",level:"Intermediate",type:"technical",q:"What is critical path analysis?",opts:["Identifying the longest path of dependent tasks","Shortest route to delivery","Code path analysis","UI navigation flow"],ans:0},
+  {role:"Program Manager",skill:"Delivery Management",level:"Advanced",type:"technical",q:"What is earned value management (EVM)?",opts:["Measuring project performance against planned value","Tracking revenue only","Measuring team satisfaction","Counting story points"],ans:0},
+  {role:"Program Manager",skill:"Delivery Management",level:"Advanced",type:"situational",q:"Multiple projects are interdependent and one is delayed. What should you do?",opts:["Update the program dependency map and re-plan impacted projects","Ignore delay","Cancel delayed project","Extend all deadlines"],ans:0},
+  {role:"Program Manager",skill:"Risk Management",level:"Beginner",type:"technical",q:"What is a risk register?",opts:["Document tracking identified risks and mitigations","A server log","A code repository","A test case list"],ans:0},
+  {role:"Program Manager",skill:"Risk Management",level:"Intermediate",type:"technical",q:"What is risk appetite?",opts:["Organisation's willingness to accept risk","Risk register size","Number of team members","Budget remaining"],ans:0},
+  {role:"Program Manager",skill:"Risk Management",level:"Advanced",type:"situational",q:"A major vendor risk materialises mid-program. What should you do?",opts:["Activate contingency plan and escalate to steering committee","Ignore risk","Blame vendor","Stop program"],ans:0},
+
+  // ── Data Analyst ──
+  {role:"Data Analyst",skill:"Data Analysis",level:"Beginner",type:"technical",q:"What is data analysis?",opts:["Examining data for insights","Writing code","Designing UI","Managing servers"],ans:0},
+  {role:"Data Analyst",skill:"Data Analysis",level:"Beginner",type:"technical",q:"What is descriptive analysis?",opts:["Summarizing past data","Predicting future data","Optimizing systems","Testing software"],ans:0},
+  {role:"Data Analyst",skill:"Data Analysis",level:"Intermediate",type:"technical",q:"What is exploratory data analysis?",opts:["Understanding patterns in data","Writing code","Testing system","Deploying apps"],ans:0},
+  {role:"Data Analyst",skill:"Data Analysis",level:"Intermediate",type:"technical",q:"What is an outlier?",opts:["Extreme value in dataset","Average value","Duplicate value","Missing value"],ans:0},
+  {role:"Data Analyst",skill:"Data Analysis",level:"Advanced",type:"technical",q:"What is predictive analysis?",opts:["Forecasting future trends","Summarizing past data","Cleaning data","Sorting data"],ans:0},
+  {role:"Data Analyst",skill:"Data Analysis",level:"Beginner",type:"situational",q:"A dataset has missing values. What should you do?",opts:["Clean or impute data","Ignore missing values","Delete entire dataset","Proceed without changes"],ans:0},
+  {role:"Data Analyst",skill:"Data Analysis",level:"Advanced",type:"situational",q:"Stakeholder questions your analysis. What should you do?",opts:["Explain methodology clearly","Ignore question","Blame data","Change results"],ans:0},
+  {role:"Data Analyst",skill:"Excel",level:"Beginner",type:"technical",q:"What is Excel?",opts:["Spreadsheet tool","Code editor","Database server","UI tool"],ans:0},
+  {role:"Data Analyst",skill:"Excel",level:"Intermediate",type:"technical",q:"What is VLOOKUP?",opts:["Searches vertical data","Sorts data","Deletes rows","Groups data"],ans:0},
+  {role:"Data Analyst",skill:"Excel",level:"Intermediate",type:"technical",q:"What is a pivot table?",opts:["Summarizes data dynamically","Deletes data","Sorts rows","Groups charts"],ans:0},
+  {role:"Data Analyst",skill:"Excel",level:"Advanced",type:"technical",q:"What is Power Query?",opts:["Data transformation tool","Chart tool","Code editor","Server config"],ans:0},
+  {role:"Data Analyst",skill:"Data Storytelling",level:"Beginner",type:"technical",q:"What is data storytelling?",opts:["Communicating insights with data","Writing code","Designing UI","Managing servers"],ans:0},
+  {role:"Data Analyst",skill:"Data Storytelling",level:"Intermediate",type:"technical",q:"What is call to action in a data story?",opts:["Recommended next step for decision maker","Code output","UI element","Server log"],ans:0},
+  {role:"Data Analyst",skill:"Data Storytelling",level:"Advanced",type:"technical",q:"What is executive summary in analytics?",opts:["Short overview of insights for leaders","Full technical report","Code output","UI layout"],ans:0},
+  {role:"Data Analyst",skill:"Data Storytelling",level:"Intermediate",type:"situational",q:"Business leader says the chart is confusing. What should you do?",opts:["Simplify and add context annotations","Ignore feedback","Add more data","Change data"],ans:0},
+];
+
+/* ═══════════════════════════════════════════════════════
+   RESOURCES
+═══════════════════════════════════════════════════════ */
+const ALL_RESOURCES = [
+  // ── Business Analyst ──
+  {role:"Business Analyst",skill:"Business Analysis",level:"Beginner",title:"What is Business Analysis? (Full Guide)",source:"YouTube",duration:"18 min",url:"https://www.youtube.com/watch?v=MKm1iCBFfhc"},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Beginner",title:"Business Analyst Role Explained",source:"YouTube",duration:"12 min",url:"https://www.youtube.com/watch?v=6ZCk7U0s2uA"},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",title:"Business Process Analysis — Microsoft Learn Path",source:"Microsoft Learn",duration:"4 hrs",url:"https://www.youtube.com/watch?v=MKm1iCBFfhc"},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Intermediate",title:"Introduction to Business Analysis — Coursera",source:"Coursera",duration:"6 hrs",url:"https://www.coursera.org/learn/business-analysis-basics"},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",title:"Advanced Business Analysis Techniques",source:"YouTube",duration:"45 min",url:"https://www.youtube.com/watch?v=A6Nkt31ZQPU"},
+  {role:"Business Analyst",skill:"Business Analysis",level:"Advanced",title:"Business Analysis Certification — IIBA BABOK",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=MXNuZB1QoL8"},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Beginner",title:"Requirements Gathering Techniques",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=UdPJ9Q3h2Qk"},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Intermediate",title:"Agile Requirements: User Stories & Use Cases",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=apOvF9NVguA"},
+  {role:"Business Analyst",skill:"Requirement Gathering",level:"Advanced",title:"MoSCoW Prioritization Explained",source:"YouTube",duration:"15 min",url:"https://www.youtube.com/watch?v=DYs0uW7Lqlo"},
+  {role:"Business Analyst",skill:"Stakeholder Management",level:"Beginner",title:"Stakeholder Management Full Guide",source:"YouTube",duration:"22 min",url:"https://www.youtube.com/watch?v=k6WMgT_X4K8"},
+  {role:"Business Analyst",skill:"Stakeholder Management",level:"Intermediate",title:"Stakeholder Analysis & Mapping",source:"YouTube",duration:"18 min",url:"https://www.youtube.com/watch?v=jI3n1CGJCEU"},
+  {role:"Business Analyst",skill:"Stakeholder Management",level:"Advanced",title:"Managing Difficult Stakeholders",source:"YouTube",duration:"25 min",url:"https://www.youtube.com/watch?v=qqAJSBLnzpw"},
+  {role:"Business Analyst",skill:"SQL",level:"Beginner",title:"SQL for Beginners — Full Course",source:"YouTube",duration:"3 hrs",url:"https://www.youtube.com/watch?v=HXV3zeQKqGY"},
+  {role:"Business Analyst",skill:"SQL",level:"Intermediate",title:"SQL Joins Explained Visually",source:"YouTube",duration:"40 min",url:"https://www.youtube.com/watch?v=9yeOJ0ZMUYw"},
+  {role:"Business Analyst",skill:"SQL",level:"Advanced",title:"Advanced SQL — Window Functions & CTEs",source:"YouTube",duration:"1 hr",url:"https://www.youtube.com/watch?v=D6XNlTfglW4"},
+  {role:"Business Analyst",skill:"Data Analysis",level:"Beginner",title:"Data Analysis for Beginners",source:"YouTube",duration:"1 hr",url:"https://www.youtube.com/watch?v=ua-CiDNNj30"},
+  {role:"Business Analyst",skill:"Data Analysis",level:"Intermediate",title:"Data Cleaning in Practice",source:"Kaggle",duration:"1 hr",url:"https://www.kaggle.com/learn/data-cleaning"},
+  {role:"Business Analyst",skill:"Data Analysis",level:"Advanced",title:"Statistical Analysis & Hypothesis Testing",source:"YouTube",duration:"45 min",url:"https://www.youtube.com/watch?v=0zZYBALbZgg"},
+  {role:"Business Analyst",skill:"Data Visualization",level:"Beginner",title:"Data Visualization Fundamentals",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=5Zg-C8AAIGg"},
+  {role:"Business Analyst",skill:"Data Visualization",level:"Intermediate",title:"Power BI Full Course for Beginners",source:"YouTube",duration:"2 hrs",url:"https://www.youtube.com/watch?v=TmhQCQr_wg0"},
+  {role:"Business Analyst",skill:"Data Visualization",level:"Advanced",title:"Advanced Dashboard Design Principles",source:"YouTube",duration:"35 min",url:"https://www.youtube.com/watch?v=qroloBA8wR8"},
+
+  // ── Technical Business Analyst ──
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Beginner",title:"Technical Business Analyst Role Explained",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=t8QZzXLdXX4"},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Beginner",title:"What is a Technical BA?",source:"YouTube",duration:"15 min",url:"https://www.youtube.com/watch?v=4dU-lBqGBZA"},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Intermediate",title:"UML Diagrams Explained",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=6XrL5jXmTwM"},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Intermediate",title:"Writing Technical Specifications",source:"YouTube",duration:"25 min",url:"https://www.youtube.com/watch?v=1BlFPotreHk"},
+  {role:"Technical Business Analyst",skill:"Technical Analysis",level:"Advanced",title:"System Integration & API Analysis",source:"YouTube",duration:"40 min",url:"https://www.youtube.com/watch?v=s7wmiS2mSXY"},
+  {role:"Technical Business Analyst",skill:"Systems Thinking",level:"Beginner",title:"Systems Thinking Introduction",source:"YouTube",duration:"45 min",url:"https://www.youtube.com/watch?v=0TlyFHpSZNs"},
+  {role:"Technical Business Analyst",skill:"Systems Thinking",level:"Intermediate",title:"Process Flow Diagrams & BPMN",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=BwkNceoybvA"},
+  {role:"Technical Business Analyst",skill:"SQL & Data",level:"Beginner",title:"SQL for Business Analysts",source:"YouTube",duration:"2 hrs",url:"https://www.youtube.com/watch?v=HXV3zeQKqGY"},
+  {role:"Technical Business Analyst",skill:"SQL & Data",level:"Intermediate",title:"Data Profiling & Quality Checks",source:"Kaggle",duration:"1 hr",url:"https://www.kaggle.com/learn/data-cleaning"},
+  {role:"Technical Business Analyst",skill:"SQL & Data",level:"Advanced",title:"Data Lineage & Architecture Concepts",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=xC8NjEQkBzY"},
+
+  // ── Product Manager ──
+  {role:"Product Manager",skill:"Product Thinking",level:"Beginner",title:"Product Management Fundamentals — Coursera",source:"Coursera",duration:"6 hrs",url:"https://www.coursera.org/learn/digital-product-management"},
+  {role:"Product Manager",skill:"Product Thinking",level:"Beginner",title:"What Does a Product Manager Do?",source:"YouTube",duration:"18 min",url:"https://www.youtube.com/watch?v=yUWmL8VRhAw"},
+  {role:"Product Manager",skill:"Product Thinking",level:"Intermediate",title:"Product Discovery & User Research",source:"YouTube",duration:"35 min",url:"https://www.youtube.com/watch?v=l7-UeSqDZAM"},
+  {role:"Product Manager",skill:"Product Thinking",level:"Advanced",title:"Advanced Product Strategy",source:"YouTube",duration:"50 min",url:"https://www.youtube.com/watch?v=1uL3DfJExaE"},
+  {role:"Product Manager",skill:"Product Strategy",level:"Beginner",title:"Product Strategy 101",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=ebQMojtM3_w"},
+  {role:"Product Manager",skill:"Product Strategy",level:"Intermediate",title:"Product Metrics & North Star",source:"YouTube",duration:"28 min",url:"https://www.youtube.com/watch?v=8g-JKWQ7mL4"},
+  {role:"Product Manager",skill:"Product Strategy",level:"Advanced",title:"Outcome-Based Product Strategy",source:"YouTube",duration:"40 min",url:"https://www.youtube.com/watch?v=1uL3DfJExaE"},
+  {role:"Product Manager",skill:"Roadmapping",level:"Beginner",title:"How to Build a Product Roadmap",source:"YouTube",duration:"22 min",url:"https://www.youtube.com/watch?v=xChYkGr_E4Y"},
+  {role:"Product Manager",skill:"Roadmapping",level:"Intermediate",title:"Prioritization Frameworks: RICE & MoSCoW",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=LhhLLCCFMX4"},
+  {role:"Product Manager",skill:"Roadmapping",level:"Advanced",title:"Strategic Roadmapping for PMs",source:"YouTube",duration:"45 min",url:"https://www.youtube.com/watch?v=h-YXKbMpKsc"},
+  {role:"Product Manager",skill:"Metrics & KPIs",level:"Beginner",title:"Product Metrics Explained",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=DQ1e2qTbOHU"},
+  {role:"Product Manager",skill:"Metrics & KPIs",level:"Intermediate",title:"AARRR Pirate Metrics Framework",source:"YouTube",duration:"25 min",url:"https://www.youtube.com/watch?v=irjgfW0BIrw"},
+  {role:"Product Manager",skill:"Metrics & KPIs",level:"Advanced",title:"Cohort Analysis & Retention Metrics",source:"YouTube",duration:"35 min",url:"https://www.youtube.com/watch?v=4Q_Hg0PrIow"},
+  {role:"Product Manager",skill:"User Stories",level:"Beginner",title:"How to Write User Stories",source:"YouTube",duration:"18 min",url:"https://www.youtube.com/watch?v=apOvF9NVguA"},
+  {role:"Product Manager",skill:"User Stories",level:"Intermediate",title:"Acceptance Criteria & INVEST",source:"YouTube",duration:"22 min",url:"https://www.youtube.com/watch?v=JMh1H98lF2I"},
+  {role:"Product Manager",skill:"User Stories",level:"Advanced",title:"Story Mapping & Epic Decomposition",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=k_4SchJgAI4"},
+  {role:"Product Manager",skill:"Agile",level:"Beginner",title:"Agile Methodology for Beginners",source:"YouTube",duration:"25 min",url:"https://www.youtube.com/watch?v=GzzkpAOxHXs"},
+  {role:"Product Manager",skill:"Agile",level:"Intermediate",title:"Scrum Framework Explained",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=VnjhO8JWlmE"},
+  {role:"Product Manager",skill:"Agile",level:"Advanced",title:"Scaled Agile & SAFe Overview",source:"YouTube",duration:"40 min",url:"https://www.youtube.com/watch?v=RXzurBazN-I"},
+
+  // ── Product Owner ──
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Beginner",title:"What is Scrum? Full Guide",source:"YouTube",duration:"25 min",url:"https://www.youtube.com/watch?v=VnjhO8JWlmE"},
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Beginner",title:"Scrum vs Kanban Explained",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=rIaz-l1Kf8w"},
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Intermediate",title:"Sprint Planning & Ceremonies",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=2Vt7Ik8Ublw"},
+  {role:"Product Owner",skill:"Agile Fundamentals",level:"Advanced",title:"Scaling Scrum with LeSS & SAFe",source:"YouTube",duration:"45 min",url:"https://www.youtube.com/watch?v=RXzurBazN-I"},
+  {role:"Product Owner",skill:"Backlog Management",level:"Beginner",title:"Product Backlog Management 101",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=502ILHjX9EE"},
+  {role:"Product Owner",skill:"Backlog Management",level:"Intermediate",title:"Backlog Refinement Best Practices",source:"YouTube",duration:"25 min",url:"https://www.youtube.com/watch?v=b_WeHcZcx1w"},
+  {role:"Product Owner",skill:"Backlog Management",level:"Advanced",title:"Value-Based Prioritization: WSJF & RICE",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=LhhLLCCFMX4"},
+  {role:"Product Owner",skill:"Stakeholder Management",level:"Beginner",title:"PO Stakeholder Communication Tips",source:"YouTube",duration:"18 min",url:"https://www.youtube.com/watch?v=k6WMgT_X4K8"},
+  {role:"Product Owner",skill:"Stakeholder Management",level:"Intermediate",title:"Managing Stakeholder Expectations as PO",source:"YouTube",duration:"22 min",url:"https://www.youtube.com/watch?v=jI3n1CGJCEU"},
+  {role:"Product Owner",skill:"Stakeholder Management",level:"Advanced",title:"Executive Stakeholder Alignment",source:"YouTube",duration:"28 min",url:"https://www.youtube.com/watch?v=qqAJSBLnzpw"},
+
+  // ── Data Product Manager ──
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Beginner",title:"What is a Data Product Manager?",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=8EMW7io4rSI"},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Beginner",title:"Data Governance Fundamentals",source:"YouTube",duration:"25 min",url:"https://www.youtube.com/watch?v=lxsaVIuIar8"},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Intermediate",title:"Data Mesh Architecture Explained",source:"YouTube",duration:"35 min",url:"https://www.youtube.com/watch?v=TO_IiN06jJ4"},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Intermediate",title:"Data Catalogue & Metadata Management",source:"YouTube",duration:"25 min",url:"https://www.youtube.com/watch?v=xC8NjEQkBzY"},
+  {role:"Data Product Manager",skill:"Data Product Strategy",level:"Advanced",title:"Data Strategy & Monetisation",source:"Coursera",duration:"3 hrs",url:"https://www.coursera.org/learn/data-driven-decision-making"},
+  {role:"Data Product Manager",skill:"Analytics & Metrics",level:"Beginner",title:"Data Pipelines for Beginners",source:"YouTube",duration:"28 min",url:"https://www.youtube.com/watch?v=EWmBn9wXA9I"},
+  {role:"Data Product Manager",skill:"Analytics & Metrics",level:"Intermediate",title:"A/B Testing Fundamentals",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=eH0R10Cz30I"},
+  {role:"Data Product Manager",skill:"Analytics & Metrics",level:"Advanced",title:"ML Feature Stores & Data Products",source:"YouTube",duration:"40 min",url:"https://www.youtube.com/watch?v=ioOFbrb1mIA"},
+  {role:"Data Product Manager",skill:"Stakeholder & Communication",level:"Beginner",title:"Data Literacy for Non-Technical Stakeholders",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=qfv6hovEd6Q"},
+  {role:"Data Product Manager",skill:"Stakeholder & Communication",level:"Intermediate",title:"Communicating Data Insights to Business",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=8EMW7io4rSI"},
+  {role:"Data Product Manager",skill:"Stakeholder & Communication",level:"Advanced",title:"Data Storytelling for Executives",source:"YouTube",duration:"35 min",url:"https://www.youtube.com/watch?v=r5_34YnCmMY"},
+  {role:"Data Product Manager",skill:"Stakeholder & Communication",level:"Beginner",title:"Data literacy for leaders",source:"Coursera",duration:"2 hrs",url:"https://www.coursera.org/professional-certificates/google-data-analytics"},
+  {role:"Data Product Manager",skill:"Stakeholder & Communication",level:"Intermediate",title:"Communicating data insights",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=8EMW7io4rSI"},
+
+  {role:"BI Developer",skill:"SQL",level:"Beginner",title:"Query relational data",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=HXV3zeQKqGY"},
+  {role:"BI Developer",skill:"SQL",level:"Intermediate",title:"SQL Joins guide",source:"YouTube",duration:"1 hr",url:"https://www.youtube.com/watch?v=9yeOJ0ZMUYw"},
+  {role:"BI Developer",skill:"SQL",level:"Advanced",title:"SQL indexing guide",source:"Microsoft Learn",duration:"20 min",url:"https://www.youtube.com/watch?v=D6XNlTfglW4"},
+  {role:"BI Developer",skill:"Data Modeling",level:"Beginner",title:"Intro to data modeling",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=ztHopE5Wnpc"},
+  {role:"BI Developer",skill:"Data Modeling",level:"Intermediate",title:"Star schema guide",source:"Microsoft Learn",duration:"20 min",url:"https://www.youtube.com/watch?v=lWPiSZf7-uQ"},
+  {role:"BI Developer",skill:"Data Modeling",level:"Advanced",title:"Data warehouse design",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=h1MHn3c3RFo"},
+  {role:"BI Developer",skill:"Data Visualization",level:"Beginner",title:"Power BI for beginners",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=TmhQCQr_wg0"},
+  {role:"BI Developer",skill:"Data Visualization",level:"Intermediate",title:"Dashboard design best practices",source:"Medium",duration:"30 min",url:"https://www.youtube.com/watch?v=aHaOIvR00So"},
+  {role:"BI Developer",skill:"Data Visualization",level:"Advanced",title:"Advanced Power BI",source:"Microsoft Learn",duration:"6 hrs",url:"https://www.youtube.com/watch?v=5k1KDQXBF6Q"},
+
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Beginner",title:"What is Scrum",source:"Coursera",duration:"20 min",url:"https://www.youtube.com/watch?v=VnjhO8JWlmE"},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Beginner",title:"Scrum Master role explained",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=VnjhO8JWlmE"},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Intermediate",title:"Scrum ceremonies guide",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=2Vt7Ik8Ublw"},
+  {role:"Scrum Master",skill:"Scrum Framework",level:"Advanced",title:"Scaling Scrum",source:"Coursera",duration:"20 min",url:"https://www.youtube.com/watch?v=RXzurBazN-I"},
+  {role:"Scrum Master",skill:"Agile Coaching",level:"Beginner",title:"Servant leadership basics",source:"Medium",duration:"15 min",url:"https://www.youtube.com/watch?v=oDsmiq3bFpY"},
+  {role:"Scrum Master",skill:"Agile Coaching",level:"Intermediate",title:"Team facilitation techniques",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=GX8bYqhDijI"},
+  {role:"Scrum Master",skill:"Metrics & Reporting",level:"Beginner",title:"Agile metrics explained",source:"Microsoft Learn",duration:"1 hr",url:"https://www.youtube.com/watch?v=5Wnkaw6OYXI"},
+  {role:"Scrum Master",skill:"Metrics & Reporting",level:"Intermediate",title:"Velocity and burn-down charts",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=5Wnkaw6OYXI"},
+
+  {role:"Program Manager",skill:"Program Governance",level:"Beginner",title:"Program management fundamentals",source:"Coursera",duration:"3 hrs",url:"https://www.coursera.org/professional-certificates/google-project-management"},
+  {role:"Program Manager",skill:"Program Governance",level:"Intermediate",title:"RAID log management",source:"Medium",duration:"15 min",url:"https://www.youtube.com/watch?v=kv4j-m5-iWY"},
+  {role:"Program Manager",skill:"Program Governance",level:"Advanced",title:"Benefits realisation",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=HrsFuGSMvLs"},
+  {role:"Program Manager",skill:"Stakeholder Management",level:"Beginner",title:"Stakeholder engagement",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=k6WMgT_X4K8"},
+  {role:"Program Manager",skill:"Stakeholder Management",level:"Intermediate",title:"Executive communication",source:"Medium",duration:"20 min",url:"https://www.youtube.com/watch?v=qqAJSBLnzpw"},
+  {role:"Program Manager",skill:"Delivery Management",level:"Beginner",title:"Project management basics",source:"Coursera",duration:"4 hrs",url:"https://www.coursera.org/professional-certificates/google-project-management"},
+  {role:"Program Manager",skill:"Delivery Management",level:"Intermediate",title:"Critical path method",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=4oDLMs11Exs"},
+  {role:"Program Manager",skill:"Delivery Management",level:"Advanced",title:"Earned value management",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=RMmvdHZ5fRs"},
+  {role:"Program Manager",skill:"Risk Management",level:"Beginner",title:"Risk management basics",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=ip_CTG2vqXs"},
+  {role:"Program Manager",skill:"Risk Management",level:"Advanced",title:"Enterprise risk strategy",source:"Coursera",duration:"3 hrs",url:"https://www.coursera.org/learn/risk-management-in-projects"},
+
+  {role:"Data Analyst",skill:"Data Analysis",level:"Beginner",title:"Intro to data analysis",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.coursera.org/professional-certificates/google-data-analytics"},
+  {role:"Data Analyst",skill:"Data Analysis",level:"Intermediate",title:"Exploratory data analysis",source:"Kaggle",duration:"1 hr",url:"https://www.kaggle.com/learn/pandas"},
+  {role:"Data Analyst",skill:"Data Analysis",level:"Advanced",title:"Analytics strategy",source:"YouTube",duration:"20 min",url:"https://www.youtube.com/watch?v=ua-CiDNNj30"},
+  {role:"Data Analyst",skill:"Excel",level:"Beginner",title:"Excel basics",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=Vl0H-qTclOg"},
+  {role:"Data Analyst",skill:"Excel",level:"Intermediate",title:"Analyze data in Excel",source:"Microsoft Learn",duration:"4 hrs",url:"https://www.youtube.com/watch?v=qQ0oFJDqXAQ"},
+  {role:"Data Analyst",skill:"Excel",level:"Advanced",title:"Advanced Excel analytics",source:"YouTube",duration:"1 hr",url:"https://www.youtube.com/watch?v=Vl0H-qTclOg"},
+  {role:"Data Analyst",skill:"Data Storytelling",level:"Beginner",title:"Intro to data storytelling",source:"Microsoft Learn",duration:"2 hrs",url:"https://www.youtube.com/watch?v=8EMW7io4rSI"},
+  {role:"Data Analyst",skill:"Data Storytelling",level:"Intermediate",title:"Storytelling techniques",source:"Medium",duration:"20 min",url:"https://www.youtube.com/watch?v=r5_34YnCmMY"},
+  {role:"Data Analyst",skill:"Data Storytelling",level:"Advanced",title:"Executive storytelling",source:"YouTube",duration:"30 min",url:"https://www.youtube.com/watch?v=r5_34YnCmMY"},
+];
+
+/* ═══════════════════════════════════════════════════════
+   ROLE UNDERSTANDING DATA
+═══════════════════════════════════════════════════════ */
+const ROLE_UNDERSTANDING = {
+  "Business Analyst": {
+    overview:"Acts as bridge between business and technology, translating requirements into actionable solutions. BAs gather, analyse and document business needs, facilitate stakeholder communication, and ensure delivered solutions meet business objectives.",
+    responsibilities:["Requirement Gathering","Stakeholder Communication","Process Mapping","Gap Analysis","Documentation (BRD/FRD)","UAT Facilitation","Scope Management","Change Control"],
+    terms:["Stakeholder","BRD","FRD","Use Case","User Story","Acceptance Criteria","Gap Analysis","SWOT","MoSCoW","Scope Creep","RACI","UAT","Elicitation","Traceability","Backlog","Epic","Sprint","Process Flow","As-Is","To-Be","Root Cause","KPI","NFR","FR","Sign-Off","Change Request","Impact Assessment","Risk Register","Feasibility Study","Business Case"],
+    concepts:[
+      {level:"Basic",title:"Requirement Gathering",desc:"Collecting, documenting and validating what business stakeholders need from a system or project.",link:"https://www.youtube.com/watch?v=MKm1iCBFfhc"},
+      {level:"Basic",title:"Use Case",desc:"A description of how users interact with a system to achieve a specific goal, defining actor-system interactions.",link:"https://www.youtube.com/watch?v=apOvF9NVguA"},
+      {level:"Basic",title:"Gap Analysis",desc:"Comparing current state (As-Is) with desired future state (To-Be) to identify gaps and plan improvements.",link:"https://www.youtube.com/watch?v=BwkNceoybvA"},
+      {level:"Intermediate",title:"Process Mapping (BPMN)",desc:"Visualizing workflows using Business Process Model & Notation to document, analyse and improve business processes.",link:"https://www.youtube.com/watch?v=BwkNceoybvA"},
+      {level:"Intermediate",title:"MoSCoW Prioritization",desc:"Must Have, Should Have, Could Have, Won't Have — used to classify requirements by importance.",link:"https://www.youtube.com/watch?v=DYs0uW7Lqlo"},
+      {level:"Intermediate",title:"Stakeholder Analysis",desc:"Identifying all stakeholders, assessing their power and interest, and planning how to engage each group effectively.",link:"https://www.youtube.com/watch?v=jI3n1CGJCEU"},
+      {level:"Advanced",title:"Business Capability Model",desc:"A representation of what a business does (capabilities) at different levels, used for strategic planning.",link:"https://www.youtube.com/watch?v=A6Nkt31ZQPU"},
+      {level:"Advanced",title:"Value Stream Mapping",desc:"A Lean technique to visualise all steps in delivering value to identify waste and inefficiencies in end-to-end processes.",link:"https://www.youtube.com/watch?v=HrsFuGSMvLs"},
+      {level:"Advanced",title:"Benefits Realisation",desc:"Ensuring expected project benefits are actually achieved and measured after delivery.",link:"https://www.youtube.com/watch?v=MXNuZB1QoL8"},
+    ],
+    tools:["Jira","Confluence","MS Visio","Lucidchart","Excel","SQL Server","Power BI","Tableau","Microsoft Teams","SharePoint","Draw.io","Miro","Balsamiq","Trello","Azure DevOps"],
+    abbreviations:{BRD:"Business Requirements Document",FRD:"Functional Requirements Document",UAT:"User Acceptance Testing",RACI:"Responsible Accountable Consulted Informed",SWOT:"Strengths Weaknesses Opportunities Threats",KPI:"Key Performance Indicator",NFR:"Non-Functional Requirement",FR:"Functional Requirement",BPMN:"Business Process Model and Notation",MoSCoW:"Must Should Could Won't"},
+    flowchart:["Receive Business Problem","Stakeholder Identification & Analysis","Requirements Elicitation (Interviews/Workshops)","Document Requirements (BRD/FRD)","Validate & Review with Stakeholders","Handover to Development Team","UAT & Sign-Off","Go-Live & Post-Implementation Review"]
+  },
+  "Technical Business Analyst": {
+    overview:"Bridges the gap between business requirements and technical implementation. A TBA has deep understanding of both systems architecture and business processes, translating technical constraints into business language and vice versa.",
+    responsibilities:["Technical Requirements Analysis","System Integration Specification","Data Flow Documentation","API & Interface Analysis","Technical UAT","Non-Functional Requirements","Solution Architecture Support","Technical Documentation"],
+    terms:["API","Data Flow Diagram","UML","ERD","NFR","Integration Testing","System Architecture","Microservices","REST","SOAP","Middleware","Data Pipeline","Schema","ETL","Test Scenario","Regression Test","Functional Spec","Technical Spec","SLA","SLO","SLI","DevOps","CI/CD","UAT","Interface","Endpoint","Payload","Data Contract","Legacy System","Reverse Engineering"],
+    concepts:[
+      {level:"Basic",title:"Functional vs Non-Functional Requirements",desc:"Functional requirements describe what a system does; non-functional requirements describe how it performs (speed, security, scalability).",link:"https://www.youtube.com/watch?v=MKm1iCBFfhc"},
+      {level:"Basic",title:"Data Flow Diagrams",desc:"Visual representations of how data moves through a system — inputs, processes, outputs and data stores.",link:"https://www.youtube.com/watch?v=6XrL5jXmTwM"},
+      {level:"Basic",title:"API Integration",desc:"Application Programming Interfaces enable systems to communicate. TBAs define API contracts and validate responses.",link:"https://www.youtube.com/watch?v=s7wmiS2mSXY"},
+      {level:"Intermediate",title:"UML Diagrams",desc:"Unified Modeling Language provides standardised diagrams (use case, sequence, class) to model system structure and behaviour.",link:"https://www.youtube.com/watch?v=6XrL5jXmTwM"},
+      {level:"Intermediate",title:"System Integration Testing",desc:"Verifying that different system components work correctly together, covering data exchange, workflows and error handling.",link:"https://www.youtube.com/watch?v=HrsFuGSMvLs"},
+      {level:"Intermediate",title:"Data Profiling & Quality",desc:"Analysing data structure, content and relationships to identify quality issues before system integration or migration.",link:"https://www.kaggle.com/learn/data-cleaning"},
+      {level:"Advanced",title:"Event-Driven Architecture",desc:"System design where components communicate via events, enabling loose coupling, scalability and asynchronous processing.",link:"https://www.youtube.com/watch?v=EWmBn9wXA9I"},
+      {level:"Advanced",title:"Legacy System Analysis",desc:"Techniques for understanding undocumented legacy systems: reverse engineering, data mapping, shadow running and re-documentation.",link:"https://www.youtube.com/watch?v=HrsFuGSMvLs"},
+      {level:"Advanced",title:"Solution Architecture Review",desc:"Evaluating proposed technical solutions against business requirements, NFRs, cost and long-term maintainability.",link:"https://www.youtube.com/watch?v=1uL3DfJExaE"},
+    ],
+    tools:["Jira","Confluence","Postman","SQL Server","Lucidchart","Draw.io","Azure DevOps","Visio","Swagger","JIRA","Excel","Python","VS Code","Datagrip","SoapUI"],
+    abbreviations:{API:"Application Programming Interface",DFD:"Data Flow Diagram",UML:"Unified Modeling Language",ERD:"Entity Relationship Diagram",NFR:"Non-Functional Requirement",ETL:"Extract Transform Load",SLA:"Service Level Agreement",CI:"Continuous Integration",CD:"Continuous Deployment",UAT:"User Acceptance Testing"},
+    flowchart:["Receive Business Requirement","Assess Technical Feasibility","Document Data Flows & System Interactions","Define Technical Specifications","Review with Architects & Developers","Develop Integration Test Scenarios","Support UAT & System Testing","Sign Off & Deployment Support"]
+  },
+  "Product Manager": {
+    overview:"Defines product vision, strategy and roadmap. PMs bridge customer needs with business goals, prioritise the backlog, work cross-functionally with engineering and design, and measure product success through data.",
+    responsibilities:["Product Roadmap Planning","Backlog Prioritization","Stakeholder Alignment","Go-To-Market Strategy","Metrics & KPI Tracking","User Research","Feature Definition","Cross-Team Coordination"],
+    terms:["Backlog","User Story","Epic","Sprint","MVP","Roadmap","North Star Metric","OKR","KPI","Persona","Customer Journey","Churn Rate","Retention","DAU","MAU","Product-Market Fit","Feature Flag","A/B Test","Funnel","Conversion Rate","NPS","LTV","ARPU","MRR","ARR","Pivot","Discovery","Delivery","Technical Debt","Release"],
+    concepts:[
+      {level:"Basic",title:"Product Roadmap",desc:"A strategic document showing planned product direction, key features and milestones over time, aligned with business goals.",link:"https://www.youtube.com/watch?v=xChYkGr_E4Y"},
+      {level:"Basic",title:"MVP (Minimum Viable Product)",desc:"The simplest version of a product that delivers value to users and enables learning — reduces time-to-market and validates hypotheses.",link:"https://www.youtube.com/watch?v=ebQMojtM3_w"},
+      {level:"Basic",title:"User Persona",desc:"A research-based representation of a target user type — their goals, frustrations, behaviours — used to guide product decisions.",link:"https://www.youtube.com/watch?v=yUWmL8VRhAw"},
+      {level:"Intermediate",title:"North Star Metric",desc:"A single primary metric that captures the core value a product delivers to customers and predicts long-term sustainable growth.",link:"https://www.youtube.com/watch?v=8g-JKWQ7mL4"},
+      {level:"Intermediate",title:"Product-Market Fit",desc:"The degree to which a product satisfies strong, real market demand. Achieved when retention is high and users recommend the product.",link:"https://www.youtube.com/watch?v=DQ1e2qTbOHU"},
+      {level:"Intermediate",title:"MoSCoW & RICE Prioritization",desc:"Frameworks for ranking features: MoSCoW (Must/Should/Could/Won't) and RICE (Reach × Impact × Confidence ÷ Effort).",link:"https://www.youtube.com/watch?v=LhhLLCCFMX4"},
+      {level:"Advanced",title:"Product Differentiation & Moat",desc:"Creating unique value vs competitors (differentiation) and building sustainable defences like network effects, switching costs or IP.",link:"https://www.youtube.com/watch?v=1uL3DfJExaE"},
+      {level:"Advanced",title:"Outcome-Based Roadmapping",desc:"Shifting from feature-driven to outcome-driven roadmaps — focusing on measurable business results rather than deliverable lists.",link:"https://www.youtube.com/watch?v=h-YXKbMpKsc"},
+      {level:"Advanced",title:"Growth Strategy & PLG",desc:"Product-Led Growth: the product itself drives acquisition, retention and expansion. Requires deep analytics and tight feedback loops.",link:"https://www.youtube.com/watch?v=4Q_Hg0PrIow"},
+    ],
+    tools:["Jira","Confluence","Figma","Google Analytics","Amplitude","Mixpanel","Miro","Notion","Trello","ProductPlan","Aha!","Intercom","Hotjar","Pendo","Looker"],
+    abbreviations:{MVP:"Minimum Viable Product",OKR:"Objectives and Key Results",KPI:"Key Performance Indicator",DAU:"Daily Active Users",MAU:"Monthly Active Users",NPS:"Net Promoter Score",LTV:"Lifetime Value",ARPU:"Average Revenue Per User",MRR:"Monthly Recurring Revenue",ARR:"Annual Recurring Revenue"},
+    flowchart:["Identify User Problem / Opportunity","Discovery Research & Validation","Define Product Vision & Strategy","Build & Prioritise Product Backlog","Sprint Planning with Engineering","Product Delivery & Release","Measure Metrics & User Feedback","Iterate & Improve Product"]
+  },
+  "Product Owner": {
+    overview:"Owns the product backlog and ensures the development team delivers maximum value every sprint. The PO translates stakeholder needs into user stories, prioritises work, accepts completed features, and is the voice of the customer within the Scrum team.",
+    responsibilities:["Backlog Management & Prioritization","User Story Writing","Acceptance Criteria Definition","Sprint Review & Acceptance","Stakeholder Communication","Release Planning","Dependency Management","Value Maximisation"],
+    terms:["Product Backlog","Sprint Backlog","User Story","Acceptance Criteria","Definition of Done","Definition of Ready","Epic","Theme","MoSCoW","Velocity","Burn-Down Chart","Burn-Up Chart","Sprint Goal","Impediment","Technical Debt","Refinement","Story Points","Estimation","WIP","Kanban","Release Plan","MVP","Persona","Journey Map","Stakeholder","RACI","Sprint Review","Retrospective","Increment","Value Stream"],
+    concepts:[
+      {level:"Basic",title:"Product Backlog",desc:"An ordered list of all desired work — features, bug fixes, improvements. The PO owns and continuously refines it based on value and priority.",link:"https://www.youtube.com/watch?v=VnjhO8JWlmE"},
+      {level:"Basic",title:"User Story Format",desc:"'As a [user], I want [goal], so that [benefit].' A lightweight way to capture requirements from the user's perspective with acceptance criteria.",link:"https://www.youtube.com/watch?v=apOvF9NVguA"},
+      {level:"Basic",title:"Definition of Done",desc:"A shared checklist of criteria a backlog item must meet to be considered complete — ensures consistent quality and transparency.",link:"https://www.youtube.com/watch?v=b_WeHcZcx1w"},
+      {level:"Intermediate",title:"Backlog Refinement",desc:"Ongoing process of reviewing, estimating, and updating backlog items so stories are Ready for the next sprint. Involves the whole Scrum team.",link:"https://www.youtube.com/watch?v=b_WeHcZcx1w"},
+      {level:"Intermediate",title:"MoSCoW & INVEST",desc:"MoSCoW for prioritisation. INVEST ensures stories are Independent, Negotiable, Valuable, Estimable, Small and Testable.",link:"https://www.youtube.com/watch?v=502ILHjX9EE"},
+      {level:"Intermediate",title:"Sprint Review & Acceptance",desc:"The PO reviews delivered increment against acceptance criteria, accepts or rejects stories, and gathers stakeholder feedback for future sprints.",link:"https://www.youtube.com/watch?v=2Vt7Ik8Ublw"},
+      {level:"Advanced",title:"Value-Based Prioritization",desc:"Ranking backlog items by ROI, business impact and strategic alignment — not just effort. Tools: WSJF, RICE, Kano model.",link:"https://www.youtube.com/watch?v=LhhLLCCFMX4"},
+      {level:"Advanced",title:"Dependency Management",desc:"Identifying and resolving dependencies between features, teams and systems to prevent sprint blockers and delivery delays.",link:"https://www.youtube.com/watch?v=RXzurBazN-I"},
+      {level:"Advanced",title:"Release Planning & Strategy",desc:"Planning how and when increments will be released to users — balancing business value, technical readiness and market timing.",link:"https://www.youtube.com/watch?v=RXzurBazN-I"},
+    ],
+    tools:["Jira","Confluence","Trello","Azure DevOps","Monday.com","Miro","ProductPlan","Aha!","Notion","FigJam","Slack","Zoom","Excel","Smartsheet","Rally"],
+    abbreviations:{PO:"Product Owner",PB:"Product Backlog",SB:"Sprint Backlog",DoD:"Definition of Done",DoR:"Definition of Ready",SP:"Story Points",WIP:"Work In Progress",MVP:"Minimum Viable Product",WSJF:"Weighted Shortest Job First",RICE:"Reach Impact Confidence Effort"},
+    flowchart:["Gather Stakeholder Needs & Vision","Create & Maintain Product Backlog","Backlog Refinement Session","Sprint Planning (Select & Commit)","Development Sprint (2 Weeks)","Sprint Review & Acceptance","Sprint Retrospective","Repeat & Release Increment"]
+  },
+  "Data Product Manager": {
+    overview:"Manages data as a product — defining data strategy, governing data quality, and enabling business teams to extract value from data assets. The Data PM bridges analytics, engineering and business stakeholders.",
+    responsibilities:["Data Product Roadmap","Data Governance","Data Quality Management","Stakeholder Enablement","Data Catalogue Ownership","Analytics Strategy","Data Monetisation","Cross-Functional Coordination"],
+    terms:["Data Product","Data Mesh","Data Catalogue","Data Governance","Data Quality","Data Pipeline","ETL","ELT","Data Lake","Data Warehouse","Feature Store","ML Model","Data Contract","Data Lineage","Master Data","Golden Record","KPI","OKR","Data Literacy","Self-Service Analytics","GDPR","Data Privacy","A/B Test","Cohort","Funnel","Churn","NPS","DAU","MAU","ARR"],
+    concepts:[
+      {level:"Basic",title:"Data as a Product",desc:"Treating data as a product means ensuring it has owners, SLAs, quality standards and is discoverable by consumers.",link:"https://www.youtube.com/watch?v=8EMW7io4rSI"},
+      {level:"Basic",title:"Data Governance",desc:"Policies, standards and processes to ensure data is accurate, consistent, secure and compliant across the organisation.",link:"https://www.youtube.com/watch?v=lxsaVIuIar8"},
+      {level:"Basic",title:"Data Catalogue",desc:"An inventory of all data assets in the organisation — what data exists, where it lives, who owns it and how to access it.",link:"https://www.youtube.com/watch?v=lxsaVIuIar8"},
+      {level:"Intermediate",title:"Data Mesh Architecture",desc:"A decentralised approach where domain teams own their own data products, with shared infrastructure and standards.",link:"https://www.youtube.com/watch?v=TO_IiN06jJ4"},
+      {level:"Intermediate",title:"A/B Testing for Data Products",desc:"Comparing two data product variants to measure which delivers more business value — requires statistical rigour.",link:"https://www.youtube.com/watch?v=eH0R10Cz30I"},
+      {level:"Intermediate",title:"Data Quality Framework",desc:"A systematic approach to defining, measuring and improving data quality dimensions: accuracy, completeness, timeliness, consistency.",link:"https://www.youtube.com/watch?v=lxsaVIuIar8"},
+      {level:"Advanced",title:"Data Monetisation",desc:"Generating revenue or business value from data assets — through internal insights, external data products or data-powered services.",link:"https://www.coursera.org/learn/data-driven-decision-making"},
+      {level:"Advanced",title:"Feature Store",desc:"A centralised repository of reusable ML features — enables data scientists to share, discover and serve features consistently.",link:"https://www.youtube.com/watch?v=ioOFbrb1mIA"},
+      {level:"Advanced",title:"Data Contract",desc:"A formal agreement between data producers and consumers specifying schema, SLAs, quality expectations and versioning.",link:"https://www.youtube.com/watch?v=EWmBn9wXA9I"},
+    ],
+    tools:["dbt","Apache Airflow","Snowflake","Databricks","Collibra","Alation","Power BI","Looker","Tableau","Jira","Confluence","Great Expectations","Monte Carlo","dbt Cloud","Atlan"],
+    abbreviations:{DQ:"Data Quality",MDM:"Master Data Management",GDPR:"General Data Protection Regulation",ETL:"Extract Transform Load",ELT:"Extract Load Transform",KPI:"Key Performance Indicator",OKR:"Objectives and Key Results",ML:"Machine Learning",API:"Application Programming Interface",DAU:"Daily Active Users"},
+    flowchart:["Define Data Product Vision","Map Data Sources & Consumers","Establish Data Governance Standards","Build Data Pipeline & Catalogue","Launch with Quality SLAs","Enable Self-Service Analytics","Measure Usage & Data Quality","Iterate & Expand Data Products"]
+  },
+  "BI Developer": {
+    overview:"Transforms raw data into meaningful dashboards, reports and visualisations. BI Developers build data pipelines, design data models, and create self-service analytics tools that help business teams make data-driven decisions.",
+    responsibilities:["Dashboard & Report Development","Data Modelling","ETL Pipeline Building","SQL Query Writing","Data Quality Assurance","Stakeholder Requirements Gathering","Performance Optimisation","Documentation"],
+    terms:["ETL","ELT","Data Warehouse","Data Lake","Star Schema","Snowflake Schema","Fact Table","Dimension Table","OLAP","OLTP","SCD","Data Mart","KPI","DAX","Measure","Dimension","Granularity","Cardinality","Partitioning","Index","View","CTE","Window Function","Normalisation","Denormalisation","Data Lineage","Data Catalogue","MDX","Power Query","M Language"],
+    concepts:[
+      {level:"Basic",title:"Data Modelling",desc:"Structuring data logically to reflect real-world relationships. Includes entity design, relationships, and choosing between normalised and denormalised approaches.",link:"https://www.youtube.com/watch?v=ztHopE5Wnpc"},
+      {level:"Basic",title:"Star Schema",desc:"A dimensional model with a central fact table surrounded by dimension tables — optimised for fast analytical queries in BI tools.",link:"https://www.youtube.com/watch?v=lWPiSZf7-uQ"},
+      {level:"Basic",title:"ETL Process",desc:"Extract, Transform, Load — the process of moving data from source systems to a data warehouse, cleaning and reshaping it along the way.",link:"https://www.youtube.com/watch?v=ztHopE5Wnpc"},
+      {level:"Intermediate",title:"OLAP vs OLTP",desc:"OLAP (Online Analytical Processing): optimised for complex queries and reporting. OLTP: optimised for transactional, row-level operations.",link:"https://www.youtube.com/watch?v=lWPiSZf7-uQ"},
+      {level:"Intermediate",title:"Slowly Changing Dimensions (SCD)",desc:"Techniques for tracking how dimension values change over time in a data warehouse (Type 1: overwrite, Type 2: add row, Type 3: add column).",link:"https://www.youtube.com/watch?v=h1MHn3c3RFo"},
+      {level:"Intermediate",title:"DAX & Power Query",desc:"DAX: Data Analysis Expressions for calculated measures in Power BI. Power Query: M language-based tool for data transformation.",link:"https://www.youtube.com/watch?v=5k1KDQXBF6Q"},
+      {level:"Advanced",title:"Data Warehouse Architecture",desc:"Designing enterprise-scale data platforms: layers (staging, core, mart), partitioning strategies, indexing, and performance tuning.",link:"https://www.youtube.com/watch?v=h1MHn3c3RFo"},
+      {level:"Advanced",title:"Query Optimisation",desc:"Techniques to improve SQL performance: indexing, query plans, denormalisation, materialised views, and partitioning for large datasets.",link:"https://www.youtube.com/watch?v=D6XNlTfglW4"},
+      {level:"Advanced",title:"Data Governance & Lineage",desc:"Policies ensuring data quality, security and traceability. Data lineage tracks where data originates and how it transforms end-to-end.",link:"https://www.youtube.com/watch?v=5k1KDQXBF6Q"},
+    ],
+    tools:["Power BI","Tableau","SQL Server","Azure Synapse","Snowflake","dbt","Looker","SSRS","SSIS","Excel","Python","Databricks","Google BigQuery","AWS Redshift","Lucidchart"],
+    abbreviations:{ETL:"Extract Transform Load",OLAP:"Online Analytical Processing",OLTP:"Online Transaction Processing",SCD:"Slowly Changing Dimension",DAX:"Data Analysis Expressions",KPI:"Key Performance Indicator",CTE:"Common Table Expression",BI:"Business Intelligence",DWH:"Data Warehouse",MDX:"Multidimensional Expressions"},
+    flowchart:["Understand Business Requirements","Identify Data Sources","Design Data Model (Star/Snowflake)","Build ETL/ELT Pipelines","Load Data into Data Warehouse","Develop Dashboard / Report","User Acceptance Testing","Publish & Monitor Performance"]
+  },
+  "Scrum Master": {
+    overview:"A servant-leader who facilitates Scrum ceremonies, removes impediments, and coaches the team on Agile values and practices. The Scrum Master protects the team, fosters self-organisation, and continuously improves the development process.",
+    responsibilities:["Facilitating Scrum Ceremonies","Removing Impediments","Coaching on Agile","Protecting Team from Interruptions","Tracking Metrics & Velocity","Supporting Product Owner","Facilitating Conflict Resolution","Continuous Improvement"],
+    terms:["Scrum","Sprint","Daily Scrum","Sprint Planning","Sprint Review","Retrospective","Backlog","Velocity","Burn-Down Chart","Burn-Up Chart","Definition of Done","Definition of Ready","Impediment","Scrum Board","Kanban","WIP Limit","Epic","User Story","Story Points","Estimation","Technical Debt","Self-Organisation","Servant Leadership","Team Agreement","Psychological Safety","Empiricism","Transparency","Inspection","Adaptation","Timeboxing"],
+    concepts:[
+      {level:"Basic",title:"The Three Scrum Pillars",desc:"Transparency (visible work), Inspection (regular review) and Adaptation (continuous improvement) form the empirical foundation of Scrum.",link:"https://www.youtube.com/watch?v=VnjhO8JWlmE"},
+      {level:"Basic",title:"Scrum Ceremonies",desc:"Five key events: Sprint, Sprint Planning, Daily Scrum, Sprint Review and Retrospective — each serves a specific inspect-and-adapt purpose.",link:"https://www.youtube.com/watch?v=2Vt7Ik8Ublw"},
+      {level:"Basic",title:"Servant Leadership",desc:"The SM leads by serving the team's needs — removing obstacles, coaching, facilitating — rather than directing or commanding.",link:"https://www.youtube.com/watch?v=oDsmiq3bFpY"},
+      {level:"Intermediate",title:"Impediment Removal",desc:"Actively identifying and removing blockers that prevent the team from delivering value — internal (within team) and external (organisational).",link:"https://www.youtube.com/watch?v=b_WeHcZcx1w"},
+      {level:"Intermediate",title:"Team Velocity & Metrics",desc:"Tracking story points completed per sprint to forecast capacity. Combined with burn-down charts for sprint transparency.",link:"https://www.youtube.com/watch?v=5Wnkaw6OYXI"},
+      {level:"Intermediate",title:"Facilitation Techniques",desc:"Skills for running effective meetings: timeboxing, round-robin, dot-voting, affinity mapping, fishbowl discussions.",link:"https://www.youtube.com/watch?v=GX8bYqhDijI"},
+      {level:"Advanced",title:"Agile Coaching & Mentoring",desc:"Helping individuals and teams internalise Agile values — not just follow the process — through coaching conversations and feedback.",link:"https://www.youtube.com/watch?v=oDsmiq3bFpY"},
+      {level:"Advanced",title:"Scaled Agile Frameworks",desc:"Applying Agile at scale: SAFe, LeSS, Nexus. Coordinating multiple teams, ARTs and program increments.",link:"https://www.youtube.com/watch?v=RXzurBazN-I"},
+      {level:"Advanced",title:"Psychological Safety",desc:"Creating an environment where team members feel safe to speak up, challenge ideas and admit mistakes — the foundation of high performance.",link:"https://www.youtube.com/watch?v=eP6guvRt0U0"},
+    ],
+    tools:["Jira","Azure DevOps","Trello","Miro","Confluence","Slack","Zoom","Monday.com","Linear","FigJam","Retrium","EasyRetro","TeamRetro","Mural","Notion"],
+    abbreviations:{SM:"Scrum Master",PO:"Product Owner",DoD:"Definition of Done",DoR:"Definition of Ready",WIP:"Work In Progress",SP:"Story Points",PI:"Program Increment",SAFe:"Scaled Agile Framework",LeSS:"Large Scale Scrum",ART:"Agile Release Train"},
+    flowchart:["Sprint Planning (Team selects stories)","Daily Scrum (15-min sync)","Team Works on Sprint Backlog","Remove Impediments continuously","Sprint Review (Demo to stakeholders)","Sprint Retrospective (Improve process)","Update Velocity & Metrics","Plan Next Sprint"]
+  },
+  "Program Manager": {
+    overview:"Manages a portfolio of related projects to achieve strategic business outcomes. Program Managers coordinate across project teams, manage risks and dependencies, engage senior stakeholders, and ensure benefits are realised.",
+    responsibilities:["Program Planning & Governance","Cross-Project Dependency Management","Risk & Issue Management","Stakeholder Engagement","Benefits Realisation","Resource Management","Program Reporting","Change Management"],
+    terms:["Program","Portfolio","Project","Milestone","RAID","Risk Register","Issue Log","Dependency Map","Steering Committee","Sponsor","Business Case","Benefits Realisation","Critical Path","EVM","Baseline","Change Request","Program Board","Roadmap","Escalation","Governance","Change Freeze","Go-Live","WAR Room","SLA","KPI","OKR","Stage Gate","PMO","Agile at Scale","WBS"],
+    concepts:[
+      {level:"Basic",title:"Program vs Project",desc:"A project delivers specific outputs; a program is a group of related projects managed together to achieve strategic outcomes and benefits.",link:"https://www.coursera.org/professional-certificates/google-project-management"},
+      {level:"Basic",title:"RAID Log",desc:"Risks, Assumptions, Issues, Dependencies — a structured tracker for managing the key uncertainties and constraints of a program.",link:"https://www.youtube.com/watch?v=kv4j-m5-iWY"},
+      {level:"Basic",title:"Stakeholder Engagement",desc:"Systematically identifying, analysing and communicating with program stakeholders to maintain alignment and manage expectations.",link:"https://www.youtube.com/watch?v=k6WMgT_X4K8"},
+      {level:"Intermediate",title:"Critical Path Analysis",desc:"Identifying the sequence of dependent tasks that determines the minimum program duration — delays on the critical path delay the whole program.",link:"https://www.youtube.com/watch?v=4oDLMs11Exs"},
+      {level:"Intermediate",title:"Benefits Realisation Management",desc:"Planning how program benefits will be measured and ensuring they are actually achieved post-delivery, not just assumed.",link:"https://www.youtube.com/watch?v=HrsFuGSMvLs"},
+      {level:"Intermediate",title:"Change Management",desc:"Structured approach to transitioning people to a new desired future state — including communication, training and resistance management.",link:"https://www.youtube.com/watch?v=qjRwSmDKQbY"},
+      {level:"Advanced",title:"Earned Value Management (EVM)",desc:"An integrated project performance measurement technique combining scope, schedule and cost — using metrics like SPI, CPI and EAC.",link:"https://www.youtube.com/watch?v=RMmvdHZ5fRs"},
+      {level:"Advanced",title:"Program Governance",desc:"The framework of authorities, decision-making processes, and reporting structures that ensure a program delivers to its objectives.",link:"https://www.coursera.org/professional-certificates/google-project-management"},
+      {level:"Advanced",title:"Portfolio Management",desc:"Selecting, prioritising and managing programs and projects at a portfolio level to maximise strategic value within resource constraints.",link:"https://www.coursera.org/learn/risk-management-in-projects"},
+    ],
+    tools:["MS Project","Jira","Azure DevOps","Confluence","Power BI","Excel","SharePoint","Smartsheet","Asana","Monday.com","Trello","Miro","Planview","Primavera","Clarity PPM"],
+    abbreviations:{PMO:"Project Management Office",RAID:"Risks Assumptions Issues Dependencies",EVM:"Earned Value Management",SPI:"Schedule Performance Index",CPI:"Cost Performance Index",EAC:"Estimate at Completion",WBS:"Work Breakdown Structure",KPI:"Key Performance Indicator",OKR:"Objectives and Key Results",SLA:"Service Level Agreement"},
+    flowchart:["Define Program Vision & Business Case","Identify Projects & Dependencies","Establish Governance & Steering Committee","Create Program Roadmap & RAID Log","Mobilise Project Teams","Track Delivery & Manage Risks","Benefits Realisation Review","Program Closure & Lessons Learned"]
+  },
+  "Data Analyst": {
+    overview:"Analyses structured and unstructured data to generate insights that inform business decisions. Data Analysts clean, explore and visualise data, build reports, run statistical tests, and communicate findings to stakeholders.",
+    responsibilities:["Data Collection & Cleaning","Exploratory Data Analysis","Statistical Analysis","Dashboard & Report Building","Data Storytelling","Ad-hoc Analysis","Hypothesis Testing","Collaboration with Business Teams"],
+    terms:["EDA","Mean","Median","Mode","Standard Deviation","Variance","Correlation","Regression","Outlier","Distribution","Hypothesis","P-value","Confidence Interval","Statistical Significance","Sample","Population","Bias","Skewness","Kurtosis","Normalisation","Aggregation","Pivot Table","VLOOKUP","INDEX-MATCH","Macro","Power Query","Power Pivot","Data Model","Dashboard","KPI"],
+    concepts:[
+      {level:"Basic",title:"Descriptive Statistics",desc:"Summary measures that describe a dataset: central tendency (mean, median, mode) and spread (variance, standard deviation, range).",link:"https://www.youtube.com/watch?v=0zZYBALbZgg"},
+      {level:"Basic",title:"Data Cleaning",desc:"The process of identifying and fixing errors, missing values, duplicates and inconsistencies in a dataset before analysis.",link:"https://www.kaggle.com/learn/data-cleaning"},
+      {level:"Basic",title:"Data Visualisation",desc:"Representing data graphically to reveal patterns, trends and outliers. Choosing the right chart type for the relationship being shown.",link:"https://www.youtube.com/watch?v=TmhQCQr_wg0"},
+      {level:"Intermediate",title:"Exploratory Data Analysis (EDA)",desc:"An initial data investigation using statistical summaries and visualisations to discover patterns, test assumptions and spot anomalies.",link:"https://www.kaggle.com/learn/pandas"},
+      {level:"Intermediate",title:"Correlation & Causation",desc:"Correlation measures statistical association (-1 to 1). Causation means one variable directly causes another — requires experimental evidence.",link:"https://www.youtube.com/watch?v=TmhQCQr_wg0"},
+      {level:"Intermediate",title:"Hypothesis Testing",desc:"Statistical method to determine if observed data supports or rejects a null hypothesis. Key concepts: p-value, significance level, Type I/II errors.",link:"https://www.youtube.com/watch?v=0zZYBALbZgg"},
+      {level:"Advanced",title:"Regression Analysis",desc:"Modelling the relationship between variables to predict outcomes. Linear regression for continuous outcomes, logistic for binary classification.",link:"https://www.youtube.com/watch?v=0zZYBALbZgg"},
+      {level:"Advanced",title:"A/B Testing",desc:"Comparing two variants (A and B) of something to determine which performs better based on a measurable metric with statistical significance.",link:"https://www.youtube.com/watch?v=D6XNlTfglW4"},
+      {level:"Advanced",title:"Predictive Analytics",desc:"Using historical data, statistical algorithms and machine learning to forecast future outcomes and trends.",link:"https://www.coursera.org/professional-certificates/google-data-analytics"},
+    ],
+    tools:["Excel","Python (Pandas/NumPy)","SQL","Power BI","Tableau","Google Sheets","R","Jupyter Notebook","Kaggle","Databricks","Looker","Google Data Studio","SPSS","SAS","Alteryx"],
+    abbreviations:{EDA:"Exploratory Data Analysis",KPI:"Key Performance Indicator",SQL:"Structured Query Language",ML:"Machine Learning",BI:"Business Intelligence",CSV:"Comma Separated Values",API:"Application Programming Interface",ETL:"Extract Transform Load",NaN:"Not a Number",IQR:"Interquartile Range"},
+    flowchart:["Define Business Question","Collect & Gather Data","Data Cleaning & Preparation","Exploratory Data Analysis","Statistical Analysis & Modelling","Visualisation & Dashboarding","Insight Storytelling & Presentation","Decision Support & Action"]
+  }
+};
+
+/* ═══════════════════════════════════════════════════════
+   ROLES & SKILLS CONFIG
+═══════════════════════════════════════════════════════ */
+const ROLES_LIST = [
+  "Business Analyst","Technical Business Analyst","Product Manager",
+  "Product Owner","Data Product Manager","BI Developer",
+  "Scrum Master","Program Manager","Data Analyst"
+];
+
+const ROLE_SKILLS = {
+  "Business Analyst":["Business Analysis","Requirement Gathering","Stakeholder Management","SQL","Data Analysis","Data Visualization"],
+  "Technical Business Analyst":["Technical Analysis","Systems Thinking","SQL & Data"],
+  "Product Manager":["Product Thinking","Product Strategy","Roadmapping","Metrics & KPIs","User Stories","Agile"],
+  "Product Owner":["Agile Fundamentals","Backlog Management","Stakeholder Management"],
+  "Data Product Manager":["Data Product Strategy","Analytics & Metrics","Stakeholder & Communication"],
+  "BI Developer":["SQL","Data Modeling","Data Visualization"],
+  "Scrum Master":["Scrum Framework","Agile Coaching","Metrics & Reporting"],
+  "Program Manager":["Program Governance","Stakeholder Management","Delivery Management","Risk Management"],
+  "Data Analyst":["Data Analysis","Excel","Data Storytelling"]
+};
+
+/* ═══════════════════════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════════════════════ */
+const S = {user:null,flow:null,role:null,skill:null,level:null,
+  quiz:{questions:[],answers:[],currentQ:0,completed:false},
+  results:null,lastReport:null};
+
+/* ═══════════════════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════════════════ */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+function pct(a,b){return b?Math.round((a/b)*100):0;}
+
+function getResources(role,skill,level){return ALL_RESOURCES.filter(r=>r.role===role&&r.skill===skill&&r.level===level);}
+function getAllResources(role,skill){return ALL_RESOURCES.filter(r=>r.role===role&&r.skill===skill);}
+
+function buildQuiz(role,skill,level,n=25){
+  let pool=ALL_QUESTIONS.filter(q=>q.role===role&&q.skill===skill&&q.level===level);
+  if(pool.length<5) pool=ALL_QUESTIONS.filter(q=>q.role===role&&q.skill===skill);
+  if(pool.length<3) pool=ALL_QUESTIONS.filter(q=>q.role===role);
+  pool=shuffle([...pool]);
+  const count=Math.min(Math.max(n,25),30,pool.length);
+  return pool.slice(0,count).map(q=>{
+    const opts=[...q.opts];const correct=opts[q.ans];
+    shuffle(opts);return{...q,opts,ans:opts.indexOf(correct)};
+  });
+}
+
+function readinessTag(score){
+  if(score>=85)return{label:'Ready',cls:'badge-green',rh:'rh-pass'};
+  if(score>=70)return{label:'Developing',cls:'badge-amber',rh:'rh-dev'};
+  return{label:'Needs Work',cls:'badge-red',rh:'rh-fail'};
+}
+
+function getRoleRecommendations(score,role){
+  const recs=[];
+  if(score>=85){recs.push(role,'Senior '+role);
+    if(role==='Business Analyst')recs.push('Product Manager','Technical Business Analyst');
+    if(role==='Product Manager')recs.push('Product Owner','Head of Product');
+    if(role==='Data Analyst')recs.push('BI Developer','Data Product Manager');
+    if(role==='Technical Business Analyst')recs.push('Business Analyst','Solution Architect');
+    if(role==='Scrum Master')recs.push('Agile Coach','Program Manager');
+    if(role==='Program Manager')recs.push('Portfolio Manager','Head of PMO');
+  }else if(score>=70){recs.push(role,'Junior '+role);}
+  else{recs.push('Junior '+role,'Associate Role');}
+  return recs;
+}
+
+function getImprovementRoadmap(score,skill,level){
+  const steps=[];
+  if(score<70){
+    steps.push({t:'Master Fundamentals',d:`Review all beginner-level ${skill} concepts and complete foundational resources.`});
+    steps.push({t:'Structured Practice',d:`Work through exercises and hands-on labs for ${skill} at Beginner level.`});
+    steps.push({t:'Re-attempt Assessment',d:`Take the ${skill} quiz again at Beginner level to confirm foundational knowledge.`});
+    steps.push({t:'Progress to Intermediate',d:`Once comfortable, advance to Intermediate level resources and assessment.`});
+  }else if(score<85){
+    steps.push({t:'Strengthen Weak Areas',d:`Focus on the specific ${skill} topics where you lost marks.`});
+    steps.push({t:'Apply Knowledge',d:`Work on real-world projects or case studies to reinforce ${cap(level)} understanding.`});
+    steps.push({t:'Re-assess',d:`Retake the assessment to reach the 85% pass threshold.`});
+    steps.push({t:'Advance Level',d:`Move to ${level==='Beginner'?'Intermediate':level==='Intermediate'?'Advanced':'Expert'} level once passing.`});
+  }else{
+    steps.push({t:'Advance Level',d:`You are ready! Move to the next level for ${skill}.`});
+    steps.push({t:'Apply in Projects',d:`Use your ${skill} knowledge in real Capgemini project work.`});
+    steps.push({t:'Mentor Others',d:`Share knowledge with teammates to deepen your own mastery.`});
+    steps.push({t:'Explore Adjacent Skills',d:`Expand into complementary skills for your role.`});
+  }
+  return steps;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════════════════ */
+function doLogin(){
+  const name=document.getElementById('i-name').value.trim();
+  const fg=document.getElementById('fg-name');
+  fg.classList.remove('has-err');
+  if(!name){fg.classList.add('has-err');return;}
+  S.user={name};
+  localStorage.setItem('cgr_user',JSON.stringify(S.user));
+  document.getElementById('sb-av').textContent=name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sb-uname').textContent=name;
+  const ls=document.getElementById('login-screen');
+  ls.style.opacity='0';ls.style.transform='scale(1.03)';
+  setTimeout(()=>{ls.style.display='none';document.getElementById('app').style.display='flex';},400);
+}
+function doLogout(){localStorage.removeItem('cgr_user');location.reload();}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const ls=document.getElementById('login-screen');if(ls.style.display!=='none')doLogin();}});
+window.addEventListener('load',()=>{const saved=localStorage.getItem('cgr_user');if(saved){try{const u=JSON.parse(saved);document.getElementById('i-name').value=u.name||'';}catch(e){}}});
+
+/* ═══════════════════════════════════════════════════════
+   PANEL SWITCHING
+═══════════════════════════════════════════════════════ */
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const navEl=document.getElementById('nav-'+id);
+  if(navEl)navEl.classList.add('active');
+}
+function showHome(){showPanel('home');setTopbar('Home','Capgemini Readiness Platform');document.getElementById('topbar-acts').innerHTML='';}
+function setTopbar(title,sub){document.getElementById('topbar-title').textContent=title;document.getElementById('topbar-sub').textContent=sub;}
+
+/* ═══════════════════════════════════════════════════════
+   FLOW ROUTER
+═══════════════════════════════════════════════════════ */
+function startFlow(flow){
+  S.flow=flow;S.role=null;S.skill=null;S.level=null;
+  S.quiz={questions:[],answers:[],currentQ:0,completed:false};S.results=null;
+  if(flow==='interview'){showPanel('interview');setTopbar('Interview Ready','Quiz → Analysis → Learning');document.getElementById('sb-urole').textContent='Interview Ready';renderInterviewStep1();}
+  else if(flow==='upskill'){showPanel('upskill');setTopbar('Upskilling','Learning → Quiz');document.getElementById('sb-urole').textContent='Upskilling';renderUpskillStep1();}
+  else if(flow==='role'){showPanel('role');setTopbar('Understand My Role','Full Role Guide');document.getElementById('sb-urole').textContent='Role Understanding';renderRoleStep1();}
+}
+
+/* ═══════════════════════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════════════════════ */
+function stepsBar(active,labels){
+  return`<div class="steps-bar">${labels.map((l,i)=>`<div class="step-item ${i+1<active?'done':i+1===active?'active':''}"><div class="step-num">${i+1<active?'✓':i+1}</div><span class="step-label">${l}</span></div>${i<labels.length-1?'<div class="step-connector"></div>':''}`).join('')}</div>`;
+}
+function resCard(res){
+  const src=res.source||res.type||'Resource';
+  let iconClass='ri-misc';
+  if(src.includes('Microsoft')||src.includes('Learn'))iconClass='ri-ms';
+  if(src.includes('YouTube'))iconClass='ri-yt';
+  if(src.includes('Medium')||src.includes('HBR')||src.includes('Times'))iconClass='ri-md';
+  if(src.includes('Kaggle')||src.includes('Coursera'))iconClass='ri-crs';
+  const icons={'ri-ms':'<i class="fa fa-graduation-cap" style="color:var(--blue);"></i>','ri-yt':'<i class="fa fa-play-circle" style="color:#dc2626;"></i>','ri-md':'<i class="fa fa-newspaper" style="color:var(--green);"></i>','ri-crs':'<i class="fa fa-certificate" style="color:var(--amber);"></i>','ri-misc':'<i class="fa fa-link" style="color:var(--amber);"></i>'};
+  return`<div class="res-card"><div class="res-icon ${iconClass}">${icons[iconClass]||icons['ri-misc']}</div><div class="res-body"><div class="rtype">${src}</div><div class="rtitle">${res.title} <span class="rdur">${res.duration||''}</span></div>${res.skill?`<div class="rdesc">${res.skill}${res.level?' · '+res.level:''}</div>`:''}<a href="${res.url}" target="_blank" rel="noopener">Visit Resource →</a></div></div>`;
+}
+function roleIcon(r){
+  const icons={'Business Analyst':'📊','Technical Business Analyst':'⚙️','Product Manager':'🚀','Product Owner':'📋','Data Product Manager':'🔗','BI Developer':'📈','Scrum Master':'🌀','Program Manager':'🗂️','Data Analyst':'🔍'};
+  return icons[r]||'💼';
+}
+function skillIcon(s){
+  const icons={'SQL':'🗄️','Business Analysis':'📝','Data Analysis':'📊','Data Visualization':'📉','Stakeholder Management':'🤝','Requirement Gathering':'📋','Product Thinking':'💡','Product Strategy':'🎯','Roadmapping':'🗺️','Metrics & KPIs':'📏','User Stories':'📖','Agile':'♻️','Data Modeling':'🧩','Excel':'📗','Data Storytelling':'📢','Agile Fundamentals':'🌀','Backlog Management':'🗃️','Technical Analysis':'⚙️','Systems Thinking':'🔮','SQL & Data':'🗄️','Data Product Strategy':'🔗','Analytics & Metrics':'📐','Stakeholder & Communication':'💬','Scrum Framework':'🏉','Agile Coaching':'🧑‍🏫','Metrics & Reporting':'📊','Program Governance':'🏛️','Delivery Management':'🚢','Risk Management':'⚠️'};
+  return icons[s]||'🔧';
+}
+
+/* ═══════════════════════════════════════════════════════
+   INTERVIEW READY FLOW
+═══════════════════════════════════════════════════════ */
+function renderInterviewStep1(){
+  const el=document.getElementById('ir-content');
+  el.innerHTML=`<div class="fade-in">
+    ${stepsBar(1,['Role','Skill','Level','Quiz','Results'])}
+    <div class="section-hdr"><div><div class="section-title">Select Your Role</div><div class="section-sub">Choose the role you are preparing for</div></div></div>
+    <div class="opt-grid cols3" id="ir-role-grid" style="margin-bottom:24px;">
+      ${ROLES_LIST.map(r=>`<div class="opt-card" data-r="${r}" onclick="irPickRole(this,'${r}')"><div class="opt-card-icon">${roleIcon(r)}</div><div class="opt-card-title">${r}</div></div>`).join('')}
+    </div>
+    <button class="btn btn-primary" onclick="irGoToSkill()" style="display:none;" id="ir-role-next">Next: Select Skill →</button>
+  </div>`;
+}
+function irPickRole(el,role){
+  S.role=role;
+  document.querySelectorAll('#ir-role-grid .opt-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');document.getElementById('ir-role-next').style.display='inline-flex';
+}
+function irGoToSkill(){
+  if(!S.role)return;
+  const el=document.getElementById('ir-content');
+  const skills=ROLE_SKILLS[S.role]||[];
+  el.innerHTML=`<div class="fade-in">
+    ${stepsBar(2,['Role','Skill','Level','Quiz','Results'])}
+    <div class="section-hdr"><div><div class="section-title">Select Skill to Assess</div><div class="section-sub">Role: ${S.role}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="renderInterviewStep1()">← Back</button></div>
+    <div class="opt-grid cols3" id="ir-skill-grid" style="margin-bottom:24px;">
+      ${skills.map(s=>`<div class="opt-card" data-s="${s}" onclick="irPickSkill(this,'${s}')"><div class="opt-card-icon">${skillIcon(s)}</div><div class="opt-card-title">${s}</div></div>`).join('')}
+    </div>
+    <button class="btn btn-primary" onclick="irGoToLevel()" style="display:none;" id="ir-skill-next">Next: Select Level →</button>
+  </div>`;
+}
+function irPickSkill(el,skill){
+  S.skill=skill;
+  document.querySelectorAll('#ir-skill-grid .opt-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');document.getElementById('ir-skill-next').style.display='inline-flex';
+}
+function irGoToLevel(){
+  if(!S.skill)return;
+  const el=document.getElementById('ir-content');
+  el.innerHTML=`<div class="fade-in">
+    ${stepsBar(3,['Role','Skill','Level','Quiz','Results'])}
+    <div class="section-hdr"><div><div class="section-title">Select Difficulty Level</div><div class="section-sub">${S.role} · ${S.skill}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="irGoToSkill()">← Back</button></div>
+    <div class="opt-grid cols3" style="max-width:600px;margin-bottom:24px;">
+      <div class="opt-card" id="ir-lv-B" onclick="irPickLevel('Beginner')"><div class="opt-card-icon">🌱</div><div class="opt-card-title">Beginner</div><div class="opt-card-desc">Foundational concepts</div></div>
+      <div class="opt-card" id="ir-lv-I" onclick="irPickLevel('Intermediate')"><div class="opt-card-icon">⚡</div><div class="opt-card-title">Intermediate</div><div class="opt-card-desc">Applied knowledge</div></div>
+      <div class="opt-card" id="ir-lv-A" onclick="irPickLevel('Advanced')"><div class="opt-card-icon">🚀</div><div class="opt-card-title">Advanced</div><div class="opt-card-desc">Expert mastery</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="irStartQuiz()" style="display:none;" id="ir-level-next"><i class="fa fa-play"></i> Start Assessment</button>
+  </div>`;
+}
+function irPickLevel(level){
+  S.level=level;
+  ['B','I','A'].forEach(l=>document.getElementById('ir-lv-'+l)?.classList.remove('selected'));
+  document.getElementById('ir-lv-'+level[0]).classList.add('selected');
+  document.getElementById('ir-level-next').style.display='inline-flex';
+}
+function irStartQuiz(){
+  if(!S.level)return;
+  S.quiz.questions=buildQuiz(S.role,S.skill,S.level,25);
+  if(S.quiz.questions.length<3){
+    document.getElementById('ir-content').innerHTML=`<div class="fade-in"><div class="info-box"><i class="fa fa-circle-info"></i><div>Not enough questions available for <strong>${S.skill} — ${S.level}</strong>. Please try a different combination.</div></div><button class="btn btn-ghost btn-sm" onclick="irGoToLevel()">← Go Back</button></div>`;return;
+  }
+  S.quiz.answers=new Array(S.quiz.questions.length).fill(null);
+  S.quiz.currentQ=0;S.quiz.completed=false;renderIRQuiz();
+}
+function renderIRQuiz(){
+  const q=S.quiz.questions[S.quiz.currentQ];
+  const total=S.quiz.questions.length;const curr=S.quiz.currentQ;
+  const el=document.getElementById('ir-content');const letters=['A','B','C','D'];
+  el.innerHTML=`<div class="quiz-wrap fade-in">
+    ${stepsBar(4,['Role','Skill','Level','Quiz','Results'])}
+    <div class="quiz-header">
+      <div class="qh-left"><div class="qh-label">${S.skill} · ${S.level}</div><div class="qh-num">Q${curr+1} / ${total}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="${q.type==='technical'?'qc-type-tech':'qc-type-sit'}">${q.type==='technical'?'⚙️ Technical':'💼 Situational'}</span>
+        <button class="btn btn-ghost btn-sm" onclick="irGoToLevel()"><i class="fa fa-xmark"></i> Exit</button>
+      </div>
+      <div class="quiz-prog"><div class="quiz-prog-fill" style="width:${pct(curr,total)}%"></div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="qc-body">
+        <div class="q-text">${q.q}</div>
+        <div class="opts" id="ir-opts">
+          ${q.opts.map((o,i)=>`<div class="opt" id="ir-opt-${i}" onclick="irSelectOpt(${i})"><div class="opt-letter">${letters[i]}</div><span>${o}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="qc-foot">
+        <div style="font-size:12px;color:var(--gray-400);">Select an answer to continue</div>
+        <button class="btn btn-primary btn-sm" id="ir-next-btn" onclick="irNextQ()" style="display:none;">${curr+1===total?'Finish Quiz':'Next Question →'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function irSelectOpt(idx){
+  if(document.querySelector('.opt.correct')||document.querySelector('.opt.wrong'))return;
+  S.quiz.answers[S.quiz.currentQ]=idx;
+  const q=S.quiz.questions[S.quiz.currentQ];
+  document.querySelectorAll('#ir-opts .opt').forEach((el,i)=>{
+    el.classList.remove('sel','correct','wrong');
+    if(i===q.ans)el.classList.add('correct');
+    else if(i===idx&&i!==q.ans)el.classList.add('wrong');
+    el.onclick=null;
+  });
+  document.getElementById('ir-next-btn').style.display='inline-flex';
+}
+function irNextQ(){
+  S.quiz.currentQ++;
+  if(S.quiz.currentQ>=S.quiz.questions.length){irComputeResults();renderIRResults();}
+  else renderIRQuiz();
+}
+function irComputeResults(){
+  const qs=S.quiz.questions;const as=S.quiz.answers;
+  let correct=0,techC=0,techT=0,sitC=0,sitT=0;
+  qs.forEach((q,i)=>{const ok=as[i]===q.ans;if(ok)correct++;if(q.type==='technical'){techT++;if(ok)techC++;}else{sitT++;if(ok)sitC++;}});
+  const score=pct(correct,qs.length);const techScore=pct(techC,techT||1);const sitScore=pct(sitC,sitT||1);
+  const rd=readinessTag(score);const strengths=[];const weaknesses=[];
+  if(techScore>=80)strengths.push(`Strong technical understanding of ${S.skill}`);else weaknesses.push(`Technical concepts in ${S.skill} need reinforcement`);
+  if(sitScore>=80)strengths.push('Excellent situational judgment & decision-making');else weaknesses.push('Situational problem-solving and application needs practice');
+  if(score>=85)strengths.push(`${S.level}-level readiness demonstrated`);else weaknesses.push(`Score below 85% — targeted study recommended`);
+  S.results={score,techScore,sitScore,correct,total:qs.length,rd,strengths,weaknesses};
+  S.lastReport={...S.results,role:S.role,skill:S.skill,level:S.level,flow:S.flow};
+  document.getElementById('nav-report').style.display='flex';S.quiz.completed=true;
+}
+function renderIRResults(){
+  const r=S.results;const rd=r.rd;
+  const resources=getAllResources(S.role,S.skill);
+  const roleRecs=getRoleRecommendations(r.score,S.role);
+  const roadmap=getImprovementRoadmap(r.score,S.skill,S.level);
+  const ruData=ROLE_UNDERSTANDING[S.role];
+  const el=document.getElementById('ir-content');
+  el.innerHTML=`<div class="report-wrap fade-in">
+    ${stepsBar(5,['Role','Skill','Level','Quiz','Results'])}
+    <div class="section-hdr">
+      <div><div class="section-title">Assessment Complete</div><div class="section-sub">${S.role} · ${S.skill} · ${S.level}</div></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="downloadReport()"><i class="fa fa-download"></i> Download PDF</button>
+        <button class="btn btn-ghost btn-sm" onclick="renderInterviewStep1()"><i class="fa fa-rotate"></i> Restart</button>
+      </div>
+    </div>
+    <div class="result-hero ${rd.rh}" style="margin-bottom:16px;">
+      <div class="rh-score">${r.score}%</div>
+      <div style="font-size:16px;font-weight:700;color:var(--gray-900);margin-top:6px;">${r.score>=85?'🏆 Passed!':r.score>=70?'📈 Developing':'📚 Keep Going'}</div>
+      <div class="rh-tag">${rd.label}</div>
+      <div class="rh-msg">${r.correct} of ${r.total} correct · ${S.role} · ${S.level}</div>
+    </div>
+    <div class="section-label"><i class="fa fa-chart-bar"></i> Skill Breakdown</div>
+    <div class="sk-grid" style="margin-bottom:20px;">
+      ${[{n:'Technical',s:r.techScore},{n:'Situational',s:r.sitScore},{n:'Overall',s:r.score}].map(x=>{const c=x.s>=85?'var(--green)':x.s>=70?'var(--amber)':'var(--red)';return`<div class="sk-card"><div class="sk-name">${x.n}</div><div class="sk-pct" style="color:${c};">${x.s}%</div><div class="sk-bar"><div class="sk-fill" style="width:${x.s}%;background:${c};"></div></div></div>`;}).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div class="card"><div class="card-title"><i class="fa fa-circle-check" style="color:var(--green);"></i> Strengths</div>${r.strengths.map(s=>`<div style="font-size:12px;color:var(--gray-700);padding:5px 0;border-bottom:1px solid var(--gray-100);">${s}</div>`).join('')}</div>
+      <div class="card"><div class="card-title"><i class="fa fa-triangle-exclamation" style="color:var(--amber);"></i> Areas to Improve</div>${r.weaknesses.map(w=>`<div style="font-size:12px;color:var(--gray-700);padding:5px 0;border-bottom:1px solid var(--gray-100);">${w}</div>`).join('')}</div>
+    </div>
+    <div class="section-label"><i class="fa fa-user-tie"></i> Recommended Roles</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">${roleRecs.map(r=>`<span class="badge badge-blue">${r}</span>`).join('')}</div>
+    ${ruData?`<div class="section-label"><i class="fa fa-compass"></i> Role Overview — ${S.role}</div><div class="card" style="margin-bottom:20px;"><div style="font-size:13px;color:var(--gray-700);line-height:1.7;margin-bottom:12px;">${ruData.overview}</div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:8px;">Key Responsibilities</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${ruData.responsibilities.map(r=>`<span class="term-chip">${r}</span>`).join('')}</div></div>`:''}
+    <div class="section-label"><i class="fa fa-book-open"></i> Recommended Learning Resources</div>
+    <div class="res-list" style="margin-bottom:20px;">${resources.slice(0,6).map(res=>resCard(res)).join('')}</div>
+    <div class="section-label"><i class="fa fa-road"></i> Improvement Roadmap</div>
+    <div class="roadmap" style="margin-bottom:32px;">${roadmap.map((step,i)=>`<div class="rm-item"><div class="rm-dot">${i+1}</div><div class="rm-content"><div class="rm-title">${step.t}</div><div class="rm-desc">${step.d}</div></div></div>`).join('')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+      <button class="btn btn-primary" onclick="downloadReport()"><i class="fa fa-download"></i> Download PDF Report</button>
+      <button class="btn btn-outline" onclick="showReport()"><i class="fa fa-file-chart-column"></i> View Full Report</button>
+      <button class="btn btn-ghost" onclick="renderInterviewStep1()"><i class="fa fa-rotate"></i> New Assessment</button>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   UPSKILLING FLOW
+═══════════════════════════════════════════════════════ */
+function renderUpskillStep1(){
+  const el=document.getElementById('up-content');
+  el.innerHTML=`<div class="fade-in">
+    ${stepsBar(1,['Role','Skill','Learning','Quiz','Results'])}
+    <div class="section-hdr"><div><div class="section-title">Select Your Role</div><div class="section-sub">We'll curate learning resources for you first</div></div></div>
+    <div class="opt-grid cols3" id="up-role-grid" style="margin-bottom:24px;">
+      ${ROLES_LIST.map(r=>`<div class="opt-card" data-r="${r}" onclick="upPickRole(this,'${r}')"><div class="opt-card-icon">${roleIcon(r)}</div><div class="opt-card-title">${r}</div></div>`).join('')}
+    </div>
+    <button class="btn btn-primary" style="display:none;" id="up-role-next" onclick="upGoToSkill()">Next: Select Skill →</button>
+  </div>`;
+}
+function upPickRole(el,role){S.role=role;document.querySelectorAll('#up-role-grid .opt-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');document.getElementById('up-role-next').style.display='inline-flex';}
+function upGoToSkill(){
+  const el=document.getElementById('up-content');const skills=ROLE_SKILLS[S.role]||[];
+  el.innerHTML=`<div class="fade-in">
+    ${stepsBar(2,['Role','Skill','Learning','Quiz','Results'])}
+    <div class="section-hdr"><div><div class="section-title">Select Skill</div><div class="section-sub">${S.role}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="renderUpskillStep1()">← Back</button></div>
+    <div class="opt-grid cols3" id="up-skill-grid" style="margin-bottom:24px;">
+      ${skills.map(s=>`<div class="opt-card" data-s="${s}" onclick="upPickSkill(this,'${s}')"><div class="opt-card-icon">${skillIcon(s)}</div><div class="opt-card-title">${s}</div></div>`).join('')}
+    </div>
+    <button class="btn btn-primary" style="display:none;" id="up-skill-next" onclick="upGoToLevel()">Next: Select Level →</button>
+  </div>`;
+}
+function upPickSkill(el,skill){S.skill=skill;document.querySelectorAll('#up-skill-grid .opt-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');document.getElementById('up-skill-next').style.display='inline-flex';}
+function upGoToLevel(){
+  const el=document.getElementById('up-content');
+  el.innerHTML=`<div class="fade-in">
+    ${stepsBar(2,['Role','Skill','Learning','Quiz','Results'])}
+    <div class="section-hdr"><div><div class="section-title">Select Level</div><div class="section-sub">${S.role} · ${S.skill}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="upGoToSkill()">← Back</button></div>
+    <div class="opt-grid cols3" style="max-width:500px;margin-bottom:24px;">
+      <div class="opt-card" id="up-lv-B" onclick="upPickLevel('Beginner')"><div class="opt-card-icon">🌱</div><div class="opt-card-title">Beginner</div></div>
+      <div class="opt-card" id="up-lv-I" onclick="upPickLevel('Intermediate')"><div class="opt-card-icon">⚡</div><div class="opt-card-title">Intermediate</div></div>
+      <div class="opt-card" id="up-lv-A" onclick="upPickLevel('Advanced')"><div class="opt-card-icon">🚀</div><div class="opt-card-title">Advanced</div></div>
+    </div>
+    <button class="btn btn-primary" style="display:none;" id="up-level-next" onclick="upShowLearning()"><i class="fa fa-book-open"></i> Start Learning</button>
+  </div>`;
+}
+function upPickLevel(level){S.level=level;['B','I','A'].forEach(l=>document.getElementById('up-lv-'+l)?.classList.remove('selected'));document.getElementById('up-lv-'+level[0]).classList.add('selected');document.getElementById('up-level-next').style.display='inline-flex';}
+function upShowLearning(){
+  const el=document.getElementById('up-content');
+  const resources=getAllResources(S.role,S.skill);
+  const ruData=ROLE_UNDERSTANDING[S.role];const concepts=ruData?.concepts||[];
+  el.innerHTML=`<div class="fade-in" style="max-width:800px;">
+    ${stepsBar(3,['Role','Skill','Learning','Quiz','Results'])}
+    <div class="section-hdr">
+      <div><div class="section-title">${S.skill} — ${S.level} Learning</div><div class="section-sub">${S.role} · Complete the resources below, then take the quiz</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="upGoToLevel()">← Back</button>
+    </div>
+    <div class="info-box"><i class="fa fa-lightbulb"></i><div>Study these resources first, then validate your knowledge with the quiz.</div></div>
+    ${concepts.length?`<div class="section-label" style="margin-top:20px;"><i class="fa fa-atom"></i> Key Concepts</div><div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">${concepts.slice(0,4).map(c=>`<div class="concept-item"><div class="ci-level ${c.level==='Basic'?'beg':c.level==='Intermediate'?'int':'adv'}">${c.level}</div><div class="ci-title">${c.title}</div><div class="ci-desc">${c.desc}</div>${c.link?`<a href="${c.link}" target="_blank" class="ci-link">Learn more →</a>`:''}</div>`).join('')}</div>`:''}
+    <div class="section-label"><i class="fa fa-book-open"></i> Learning Resources (${resources.length} available)</div>
+    <div class="res-list" style="margin-bottom:24px;">${resources.slice(0,8).map(r=>resCard(r)).join('')}${resources.length===0?`<div style="color:var(--gray-400);font-size:13px;padding:12px;">No resources found. Try browsing recommended external links.</div>`:''}</div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="upStartQuiz()"><i class="fa fa-play"></i> Take Quiz Now</button>
+      <button class="btn btn-ghost" onclick="startFlow('upskill')"><i class="fa fa-rotate"></i> Start Over</button>
+    </div>
+  </div>`;
+}
+function upStartQuiz(){
+  S.quiz.questions=buildQuiz(S.role,S.skill,S.level,25);
+  if(S.quiz.questions.length<3){alert('Not enough questions for this combination. Try a different selection.');return;}
+  S.quiz.answers=new Array(S.quiz.questions.length).fill(null);S.quiz.currentQ=0;S.quiz.completed=false;renderUpQuiz();
+}
+function renderUpQuiz(){
+  const q=S.quiz.questions[S.quiz.currentQ];const total=S.quiz.questions.length;const curr=S.quiz.currentQ;
+  const el=document.getElementById('up-content');const letters=['A','B','C','D'];
+  el.innerHTML=`<div class="quiz-wrap fade-in">
+    ${stepsBar(4,['Role','Skill','Learning','Quiz','Results'])}
+    <div class="quiz-header">
+      <div class="qh-left"><div class="qh-label">${S.skill} · ${S.level}</div><div class="qh-num">Q${curr+1} / ${total}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="${q.type==='technical'?'qc-type-tech':'qc-type-sit'}">${q.type==='technical'?'⚙️ Technical':'💼 Situational'}</span>
+        <button class="btn btn-ghost btn-sm" onclick="upShowLearning()"><i class="fa fa-xmark"></i> Exit to Learning</button>
+      </div>
+      <div class="quiz-prog"><div class="quiz-prog-fill" style="width:${pct(curr,total)}%"></div></div>
+    </div>
+    <div class="quiz-card">
+      <div class="qc-body">
+        <div class="q-text">${q.q}</div>
+        <div class="opts" id="up-opts">
+          ${q.opts.map((o,i)=>`<div class="opt" id="up-opt-${i}" onclick="upSelectOpt(${i})"><div class="opt-letter">${letters[i]}</div><span>${o}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="qc-foot">
+        <div style="font-size:12px;color:var(--gray-400);">Select an answer to continue</div>
+        <button class="btn btn-primary btn-sm" id="up-next-btn" onclick="upNextQ()" style="display:none;">${curr+1===total?'Finish Quiz':'Next →'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function upSelectOpt(idx){
+  if(document.querySelector('#up-opts .opt.correct'))return;
+  S.quiz.answers[S.quiz.currentQ]=idx;const q=S.quiz.questions[S.quiz.currentQ];
+  document.querySelectorAll('#up-opts .opt').forEach((el,i)=>{el.classList.remove('sel','correct','wrong');if(i===q.ans)el.classList.add('correct');else if(i===idx&&i!==q.ans)el.classList.add('wrong');el.onclick=null;});
+  document.getElementById('up-next-btn').style.display='inline-flex';
+}
+function upNextQ(){S.quiz.currentQ++;if(S.quiz.currentQ>=S.quiz.questions.length){irComputeResults();renderUpResults();}else renderUpQuiz();}
+function renderUpResults(){
+  const r=S.results;const rd=r.rd;
+  const resources=getAllResources(S.role,S.skill);const roadmap=getImprovementRoadmap(r.score,S.skill,S.level);
+  const el=document.getElementById('up-content');
+  el.innerHTML=`<div class="report-wrap fade-in">
+    ${stepsBar(5,['Role','Skill','Learning','Quiz','Results'])}
+    <div class="section-hdr">
+      <div><div class="section-title">Quiz Results</div><div class="section-sub">${S.role} · ${S.skill} · ${S.level}</div></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="downloadReport()"><i class="fa fa-download"></i> PDF</button>
+        <button class="btn btn-ghost btn-sm" onclick="startFlow('upskill')">Restart</button>
+      </div>
+    </div>
+    <div class="result-hero ${rd.rh}" style="margin-bottom:16px;">
+      <div class="rh-score">${r.score}%</div>
+      <div style="font-size:15px;font-weight:700;color:var(--gray-900);margin-top:6px;">${r.score>=85?'Great job! Ready to advance.':r.score>=70?'Good progress — keep going!':'Review the materials and try again.'}</div>
+      <div class="rh-tag">${rd.label}</div>
+      <div class="rh-msg">${r.correct} of ${r.total} correct</div>
+    </div>
+    <div class="sk-grid" style="margin-bottom:20px;">
+      ${[{n:'Technical',s:r.techScore},{n:'Situational',s:r.sitScore},{n:'Overall',s:r.score}].map(x=>{const c=x.s>=85?'var(--green)':x.s>=70?'var(--amber)':'var(--red)';return`<div class="sk-card"><div class="sk-name">${x.n}</div><div class="sk-pct" style="color:${c};">${x.s}%</div><div class="sk-bar"><div class="sk-fill" style="width:${x.s}%;background:${c};"></div></div></div>`;}).join('')}
+    </div>
+    <div class="section-label"><i class="fa fa-road"></i> Next Steps</div>
+    <div class="roadmap" style="margin-bottom:20px;">${roadmap.map((step,i)=>`<div class="rm-item"><div class="rm-dot">${i+1}</div><div class="rm-content"><div class="rm-title">${step.t}</div><div class="rm-desc">${step.d}</div></div></div>`).join('')}</div>
+    <div class="section-label"><i class="fa fa-book-open"></i> Resources</div>
+    <div class="res-list" style="margin-bottom:24px;">${resources.slice(0,5).map(r=>resCard(r)).join('')}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="downloadReport()"><i class="fa fa-download"></i> Download PDF</button>
+      <button class="btn btn-outline" onclick="upShowLearning()"><i class="fa fa-book-open"></i> Review Materials</button>
+      <button class="btn btn-ghost" onclick="startFlow('upskill')"><i class="fa fa-rotate"></i> New Session</button>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   UNDERSTAND ROLE FLOW
+═══════════════════════════════════════════════════════ */
+function renderRoleStep1(){
+  const el=document.getElementById('role-content');
+  el.innerHTML=`<div class="fade-in">
+    <div class="section-hdr"><div><div class="section-title">Select Your Role</div><div class="section-sub">Get a complete deep-dive guide — no quiz required</div></div></div>
+    <div class="opt-grid cols3" id="role-grid" style="margin-bottom:24px;">
+      ${ROLES_LIST.map(r=>`<div class="opt-card" data-r="${r}" onclick="rolePickRole(this,'${r}')"><div class="opt-card-icon">${roleIcon(r)}</div><div class="opt-card-title">${r}</div><div class="opt-card-desc">${ROLE_UNDERSTANDING[r]?.overview.substring(0,65)+'...'||''}</div></div>`).join('')}
+    </div>
+    <button class="btn btn-primary" style="display:none;" id="role-next" onclick="renderRoleGuide()"><i class="fa fa-compass"></i> View Role Guide</button>
+  </div>`;
+}
+function rolePickRole(el,role){S.role=role;document.querySelectorAll('#role-grid .opt-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');document.getElementById('role-next').style.display='inline-flex';}
+function renderRoleGuide(){
+  if(!S.role)return;const ru=ROLE_UNDERSTANDING[S.role];if(!ru){alert('Role data not available.');return;}
+  const resources=ALL_RESOURCES.filter(r=>r.role===S.role).slice(0,12);
+  const el=document.getElementById('role-content');
+  el.innerHTML=`<div class="fade-in" style="max-width:900px;">
+    <div class="section-hdr">
+      <div><div class="section-title">${roleIcon(S.role)} ${S.role} — Complete Guide</div><div class="section-sub">Learn everything about this role in ~1–1.5 hours</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="renderRoleStep1()">← Change Role</button>
+    </div>
+
+    <div class="section-label"><i class="fa fa-circle-info"></i> Role Overview</div>
+    <div class="card" style="margin-bottom:16px;"><div style="font-size:14px;color:var(--gray-700);line-height:1.8;">${ru.overview}</div></div>
+
+    <div class="section-label"><i class="fa fa-list-check"></i> Core Responsibilities</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">${ru.responsibilities.map(r=>`<div class="tool-chip"><i class="fa fa-check" style="color:var(--green);font-size:11px;"></i>${r}</div>`).join('')}</div>
+
+    <div class="section-label"><i class="fa fa-tags"></i> Key Terms (~${ru.terms.length})</div>
+    <div style="margin-bottom:20px;line-height:2.2;">${ru.terms.map(t=>`<span class="term-chip">${t}</span>`).join('')}</div>
+
+    <div class="section-label"><i class="fa fa-atom"></i> Core Concepts</div>
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <span class="badge badge-green">Basic</span><span class="badge badge-amber">Intermediate</span><span class="badge badge-red">Advanced</span>
+      </div>
+      ${['Basic','Intermediate','Advanced'].map(lvl=>`<div style="margin-bottom:14px;"><div class="ci-level ${lvl==='Basic'?'beg':lvl==='Intermediate'?'int':'adv'}" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">${lvl}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${ru.concepts.filter(c=>c.level===lvl).map(c=>`<div class="concept-item"><div class="ci-title">${c.title}</div><div class="ci-desc">${c.desc}</div>${c.link?`<a href="${c.link}" target="_blank" class="ci-link">Learn more →</a>`:''}</div>`).join('')}</div></div>`).join('')}
+    </div>
+
+    <div class="section-label"><i class="fa fa-wrench"></i> Tools Used (~${ru.tools.length})</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">${ru.tools.map(t=>`<div class="tool-chip"><i class="fa fa-cube" style="color:var(--blue);font-size:10px;"></i>${t}</div>`).join('')}</div>
+
+    <div class="section-label"><i class="fa fa-font"></i> Key Abbreviations</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:20px;">
+      ${Object.entries(ru.abbreviations).map(([k,v])=>`<div style="background:var(--blue-xlight);border:1px solid var(--blue-light);border-radius:var(--r);padding:10px 12px;"><div style="font-size:13px;font-weight:800;color:var(--blue);font-family:var(--mono);">${k}</div><div style="font-size:12px;color:var(--gray-700);margin-top:2px;">${v}</div></div>`).join('')}
+    </div>
+
+    <div class="section-label"><i class="fa fa-diagram-project"></i> Role Workflow — Step by Step</div>
+    <div style="background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-lg);padding:24px;margin-bottom:20px;">
+      <div class="flowchart">${ru.flowchart.map((step,i)=>`<div class="fc-step">${i+1}. ${step}</div>${i<ru.flowchart.length-1?'<div class="fc-arrow-down"></div>':''}`).join('')}</div>
+    </div>
+
+    <div class="section-label"><i class="fa fa-book-open"></i> Quick Learning Resources</div>
+    <div class="info-box" style="margin-bottom:12px;"><i class="fa fa-clock"></i><div>Complete these resources to understand <strong>${S.role}</strong> in approximately 1–1.5 hours.</div></div>
+    <div class="res-list" style="margin-bottom:28px;">${resources.map(r=>resCard(r)).join('')}${resources.length===0?'<div style="color:var(--gray-400);font-size:13px;">Resources loading...</div>':''}</div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+      <button class="btn btn-primary" onclick="startFlow('interview')"><i class="fa fa-bullseye"></i> Take Interview Assessment</button>
+      <button class="btn btn-outline" onclick="startFlow('upskill')"><i class="fa fa-chart-line"></i> Start Upskilling</button>
+      <button class="btn btn-ghost" onclick="renderRoleStep1()"><i class="fa fa-rotate"></i> Change Role</button>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   REPORT PANEL
+═══════════════════════════════════════════════════════ */
+function showReport(){
+  if(!S.lastReport){
+    showPanel('report');
+    document.getElementById('report-content').innerHTML=`<div style="padding:40px;text-align:center;color:var(--gray-400);"><i class="fa fa-file-chart-column" style="font-size:40px;margin-bottom:16px;display:block;"></i><div>Complete an assessment first to generate your report.</div><button class="btn btn-primary" style="margin-top:16px;" onclick="startFlow('interview')">Start Assessment</button></div>`;return;
+  }
+  showPanel('report');setTopbar('My Report','Assessment Results & Recommendations');
+  const r=S.lastReport;const rd=readinessTag(r.score);
+  const resources=getAllResources(r.role,r.skill);
+  const roadmap=getImprovementRoadmap(r.score,r.skill,r.level);
+  const roleRecs=getRoleRecommendations(r.score,r.role);
+  const now=new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('report-content').innerHTML=`<div class="report-wrap fade-in">
+    <div class="report-hero">
+      <div><div class="rh2">Assessment Report</div><div class="rh2-sub">Capgemini Readiness Platform · ${now}</div></div>
+      <div style="display:flex;gap:8px;"><button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);" onclick="downloadReport()"><i class="fa fa-download"></i> Download PDF</button></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title"><i class="fa fa-user"></i> Candidate Information</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        ${[['Name',S.user?.name||'—'],['Role',r.role],['Skill Assessed',r.skill],['Level',r.level],['Flow',{interview:'Interview Ready',upskill:'Upskilling',role:'Role Understanding'}[r.flow]||r.flow],['Date',now]].map(([l,v])=>`<div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);margin-bottom:2px;">${l}</div><div style="font-size:13px;font-weight:600;color:var(--gray-900);">${v}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="result-hero ${rd.rh}" style="margin-bottom:16px;">
+      <div class="rh-score">${r.score}%</div><div class="rh-tag">${rd.label}</div>
+      <div class="rh-msg">${r.correct} of ${r.total} correct</div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title"><i class="fa fa-chart-bar"></i> Skill Breakdown</div>
+      <div class="sk-grid">${[{n:'Technical',s:r.techScore},{n:'Situational',s:r.sitScore},{n:'Overall',s:r.score}].map(x=>{const c=x.s>=85?'var(--green)':x.s>=70?'var(--amber)':'var(--red)';return`<div class="sk-card"><div class="sk-name">${x.n}</div><div class="sk-pct" style="color:${c};">${x.s}%</div><div class="sk-bar"><div class="sk-fill" style="width:${x.s}%;background:${c};"></div></div></div>`;}).join('')}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+      <div class="card"><div class="card-title"><i class="fa fa-circle-check" style="color:var(--green);"></i> Strengths</div>${r.strengths.map(s=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid var(--gray-100);color:var(--gray-700);">${s}</div>`).join('')}</div>
+      <div class="card"><div class="card-title"><i class="fa fa-triangle-exclamation" style="color:var(--amber);"></i> Areas to Improve</div>${r.weaknesses.map(w=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid var(--gray-100);color:var(--gray-700);">${w}</div>`).join('')}</div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title"><i class="fa fa-user-tie"></i> Recommended Roles</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">${roleRecs.map(r=>`<span class="badge badge-blue">${r}</span>`).join('')}</div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title"><i class="fa fa-road"></i> Improvement Roadmap</div>
+      <div class="roadmap">${roadmap.map((step,i)=>`<div class="rm-item"><div class="rm-dot">${i+1}</div><div class="rm-content"><div class="rm-title">${step.t}</div><div class="rm-desc">${step.d}</div></div></div>`).join('')}</div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title"><i class="fa fa-book-open"></i> Suggested Courses & Resources</div>
+      <div class="res-list">${resources.slice(0,6).map(r=>resCard(r)).join('')}</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;">
+      <button class="btn btn-primary" onclick="downloadReport()"><i class="fa fa-download"></i> Download PDF</button>
+      <button class="btn btn-ghost" onclick="startFlow('interview')"><i class="fa fa-rotate"></i> New Assessment</button>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PDF REPORT
+═══════════════════════════════════════════════════════ */
+function downloadReport(){
+  const{jsPDF}=window.jspdf;
+  if(!jsPDF){alert('PDF library not loaded.');return;}
+  if(!S.lastReport){alert('Complete an assessment first.');return;}
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const r=S.lastReport;const rd=readinessTag(r.score);
+  const now=new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});
+  let y=18;const W=210,P=15,CW=W-P*2;
+  doc.setFillColor(0,112,173);doc.rect(0,0,210,36,'F');
+  doc.setFontSize(18);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text('Capgemini Readiness Platform',P,16);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(220,235,245);
+  doc.text('Assessment Report · '+now,P,24);doc.text('CONFIDENTIAL — Internal Use Only',P,30);y=46;
+  doc.setFillColor(240,248,253);doc.setDrawColor(200,225,240);doc.roundedRect(P,y,CW,26,2,2,'FD');
+  doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(0,90,142);doc.text('CANDIDATE INFORMATION',P+4,y+7);
+  doc.setFont('helvetica','normal');doc.setTextColor(50,50,50);doc.setFontSize(9);
+  doc.text('Name: '+S.user?.name,P+4,y+14);doc.text('Role: '+r.role,P+4,y+20);
+  doc.text('Skill: '+r.skill,P+70,y+14);doc.text('Level: '+r.level,P+70,y+20);
+  doc.text('Flow: '+r.flow,P+120,y+14);doc.text('Date: '+now,P+120,y+20);y+=32;
+  const scoreColor=r.score>=85?[5,150,105]:r.score>=70?[217,119,6]:[220,38,38];
+  doc.setFillColor(...scoreColor);doc.roundedRect(P,y,CW,28,2,2,'F');
+  doc.setFontSize(28);doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);
+  doc.text(r.score+'%',P+8,y+20);
+  doc.setFontSize(11);doc.text(rd.label.toUpperCase(),P+40,y+14);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text(r.correct+' of '+r.total+' correct',P+40,y+22);y+=36;
+  doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(0,90,142);doc.text('SKILL BREAKDOWN',P,y);y+=6;
+  [['Technical',r.techScore],['Situational',r.sitScore],['Overall',r.score]].forEach(([n,s])=>{
+    const c=s>=85?[5,150,105]:s>=70?[217,119,6]:[220,38,38];
+    doc.setFillColor(240,240,240);doc.rect(P,y,CW,6,'F');doc.setFillColor(...c);doc.rect(P,y,(CW*s/100),6,'F');
+    doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(50,50,50);doc.text(n+': '+s+'%',P+2,y+4.5);y+=9;
+  });y+=6;
+  doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(0,90,142);doc.text('STRENGTHS',P,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(50,50,50);
+  r.strengths.forEach(s=>{doc.text('✓  '+s,P+2,y);y+=6;});y+=4;
+  doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(180,60,0);doc.text('AREAS TO IMPROVE',P,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(50,50,50);
+  r.weaknesses.forEach(w=>{doc.text('→  '+w,P+2,y);y+=6;});y+=4;
+  doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(0,90,142);doc.text('RECOMMENDED ROLES',P,y);y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(50,50,50);
+  getRoleRecommendations(r.score,r.role).forEach(ro=>{doc.text('• '+ro,P+2,y);y+=5;});y+=4;
+  if(y>240){doc.addPage();y=20;}
+  doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(0,90,142);doc.text('IMPROVEMENT ROADMAP',P,y);y+=6;
+  getImprovementRoadmap(r.score,r.skill,r.level).forEach((step,i)=>{
+    if(y>270){doc.addPage();y=20;}
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(50,50,50);doc.text((i+1)+'. '+step.t,P+2,y);y+=5;
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100,100,100);doc.text('    '+step.d,P+2,y);y+=7;
+  });
+  if(y>230){doc.addPage();y=20;}
+  doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(0,90,142);doc.text('SUGGESTED RESOURCES',P,y);y+=6;
+  getAllResources(r.role,r.skill).slice(0,5).forEach(res=>{
+    if(y>270){doc.addPage();y=20;}
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(50,50,50);doc.text('• '+res.title+' ('+res.source+')',P+2,y);y+=5;
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(0,112,173);doc.text('  '+res.url,P+2,y);y+=6;
+  });
+  const pages=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFillColor(240,248,253);doc.rect(0,286,210,11,'F');doc.setFontSize(7);doc.setFont('helvetica','normal');doc.setTextColor(100,130,160);doc.text('Capgemini Readiness Platform — Internal Assessment Report',P,293);doc.text('Page '+i+'/'+pages,200,293,{align:'right'});}
+  doc.save('Capgemini_Report_'+(S.user?.name||'User').replace(/\s+/g,'_')+'_'+r.skill.replace(/[\s/()]+/g,'_')+'.pdf');
+}
+</script>
+</body>
+</html>
